@@ -1,6 +1,5 @@
 package com.majid.ecommerce.identity.dto;
 
-import com.majid.ecommerce.identity.OtpType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -1,4 +1,4 @@
-package com.majid.ecommerce.identity;
+package com.majid.ecommerce.identity.dto;
 
 public enum OtpType {
     EMAIL_VERIFICATION,

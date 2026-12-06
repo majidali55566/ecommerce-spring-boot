@@ -1,6 +1,6 @@
 package com.majid.ecommerce.common.services;
 
-import com.majid.ecommerce.identity.OtpType;
+import com.majid.ecommerce.identity.dto.OtpType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

@@ -2,15 +2,12 @@ package com.majid.ecommerce.identity.service;
 
 import com.majid.ecommerce.common.exceptions.DuplicateResourceException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
-import com.majid.ecommerce.common.services.EmailService;
-import com.majid.ecommerce.identity.OtpType;
-import com.majid.ecommerce.identity.dto.RegisterUserRequest;
-import com.majid.ecommerce.identity.dto.ResendTokenRequest;
-import com.majid.ecommerce.identity.dto.UserDto;
-import com.majid.ecommerce.identity.dto.VerifyEmailRequest;
-import com.majid.ecommerce.identity.entity.OtpToken;
+import com.majid.ecommerce.identity.dto.OtpType;
+import com.majid.ecommerce.identity.dto.*;
+import com.majid.ecommerce.identity.entity.Role;
 import com.majid.ecommerce.identity.entity.User;
 import com.majid.ecommerce.identity.mapper.UserMapper;
+import com.majid.ecommerce.identity.repository.RoleRepository;
 import com.majid.ecommerce.identity.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,14 +23,15 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final OtpService otpService;
+    private final RoleRepository roleRepository;
 
     @Transactional
     public UserDto registerUser(RegisterUserRequest request) {
 
-        Optional<User> existingOpt = userRepository.findUserByEmail(request.email());
+        Optional<User> existingUser = userRepository.findUserByEmail(request.email());
         User userToSave;
-        if (existingOpt.isPresent()) {
-            User existing=existingOpt.get();
+        if (existingUser.isPresent()) {
+            User existing=existingUser.get();
             if(Boolean.TRUE.equals(existing.getIsVarified())){
                 throw new DuplicateResourceException("Email is already registered");
             }
@@ -48,32 +46,40 @@ public class UserService {
             userToSave.setFirstName(request.firstName());
             userToSave.setPassword(passwordEncoder.encode(request.password()));
             userToSave.setIsVarified(false);
+            Role role= roleRepository.findByRoleName(RoleType.ROLE_CUSTOMER.name()).orElseThrow(()->
+                    new ResourceNotFoundException("Role Name not found"));
+            userToSave.getRoles().add(role);
         }
 
        User savedUser=userRepository.save(userToSave);
-
-        otpService.createAndSend(savedUser, OtpType.EMAIL_VERIFICATION);
+        otpService.createAndSend(savedUser.getUserId(), OtpType.EMAIL_VERIFICATION);
         return userMapper.toDto(savedUser);
     }
 
     public UserDto verifyUserEmail(VerifyEmailRequest request){
-        var existingUser=userRepository.findUserByEmail(request.email()).orElseThrow(()->
+        var existingUser=userRepository.findUserByEmail(request.email())
+                .orElseThrow(()->
                 new ResourceNotFoundException("Email is not registered Please register again"));
 
         if(existingUser.getIsVarified())
           throw new DuplicateResourceException("Email is already registered");
 
-        otpService.verify(existingUser,OtpType.EMAIL_VERIFICATION,request.otp());
+        otpService.verifyOtp(existingUser.getUserId(),OtpType.EMAIL_VERIFICATION,request.otp());
+        existingUser.setIsVarified(true);
+        userRepository.save(existingUser);
         return userMapper.toDto(existingUser);
     }
 
-    public void ressendOtp(ResendTokenRequest request){
-        var existingUser=userRepository.findUserByEmail(request.email()).orElseThrow(()->
+    public void resendOtp(ResendTokenRequest request){
+        var existingUser=userRepository.findUserByEmail(request.email())
+                .orElseThrow(()->
                 new ResourceNotFoundException("Email is not registered Please register again"));
 
         if(existingUser.getIsVarified())
             throw new DuplicateResourceException("Email is already registered");
 
-        otpService.createAndSend(existingUser,OtpType.EMAIL_VERIFICATION);
+        otpService.createAndSend(existingUser.getUserId(),OtpType.EMAIL_VERIFICATION);
     }
+
+
 }

@@ -16,11 +16,15 @@ spring:
     properties:
       hibernate:
         format_sql: true
+    open-in-view: false
   mail:
     host: localhost
     port: 1025
 
   jwt:
-     accessTokenExpiration: 120 #2min
+     accessTokenExpiration: 1800 #30min
      refreshTokenExpiration: 604800 #7 days
      secret: ${JWT_SECRET}
+  app:
+    otp:
+      HmacConfig: ${OTP_HMAC_SECRET}
