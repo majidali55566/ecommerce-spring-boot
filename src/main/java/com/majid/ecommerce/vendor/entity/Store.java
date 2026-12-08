@@ -4,12 +4,18 @@ package com.majid.ecommerce.vendor.entity;
 import com.majid.ecommerce.identity.entity.User;
 import com.majid.ecommerce.vendor.dto.StoreStatus;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 @Entity
+@Getter
+@Setter
 @Table(name = "stores")
+@ToString(exclude = "user")
 public class Store {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,6 +40,7 @@ public class Store {
     @Column(name="logo_url",nullable = false,columnDefinition = "TEXT")
     private String logoUrl;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status",nullable = false)
     private StoreStatus storeStatus=StoreStatus.PENDING;
 
@@ -41,7 +48,7 @@ public class Store {
     private BigDecimal commissionRate = new BigDecimal("10.00");
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+    private OffsetDateTime createdAt=OffsetDateTime.now();
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id",nullable = false,unique = true)

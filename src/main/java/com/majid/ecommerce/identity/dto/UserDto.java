@@ -1,6 +1,5 @@
 package com.majid.ecommerce.identity.dto;
 
-import java.util.List;
 
 public record UserDto (
     Long  userId,

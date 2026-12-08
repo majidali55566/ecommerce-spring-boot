@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record ApplyVendorRequest(
         @NotBlank(message = "Name is required")
         @Size(min = 3, max = 100, message = "Name must be between 3 and 200 characters")
-        String name,
+        String storeName,
         @NotBlank(message = "Email is required")
         @Email(message = "Must be an email")
         String businessEmail,

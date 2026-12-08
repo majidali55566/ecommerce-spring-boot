@@ -6,6 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -46,5 +47,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleTooManyRequest(TooManyRequestsException ex){
         ErrorResponse errorResponse=new ErrorResponse(ex.getMessage(),HttpStatus.TOO_MANY_REQUESTS.value(), LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(errorResponse);
+    }
+
+    @ExceptionHandler(StoreApplicationConflictException.class)
+    public ResponseEntity<ErrorResponse> handleStoreApplicaitonConflic(StoreApplicationConflictException ex){
+        ErrorResponse errorResponse=new ErrorResponse(ex.getMessage(),HttpStatus.CONFLICT.value(),LocalDateTime.now());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDeny(AccessDeniedException ex){
+        ErrorResponse errorResponse=new ErrorResponse(ex.getMessage(),HttpStatus.FORBIDDEN.value(),LocalDateTime.now());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
     }
 }
