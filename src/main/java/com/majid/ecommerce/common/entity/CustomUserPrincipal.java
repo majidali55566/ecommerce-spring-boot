@@ -15,7 +15,7 @@ import java.util.List;
 public class CustomUserPrincipal implements UserDetails {
     private final Long userId;
     private final String email;
-    private  String passwordHash;
+    private final String passwordHash;
     private final boolean isVerified;
     private final Collection<? extends GrantedAuthority> authorities;
 
@@ -34,7 +34,7 @@ public class CustomUserPrincipal implements UserDetails {
                 user.getUserId(),
                 user.getEmail(),
                 user.getPassword(),
-                user.getIsVarified(),
+                user.getIsVerified(),
                 authorities
         );
     }
@@ -42,7 +42,6 @@ public class CustomUserPrincipal implements UserDetails {
                                            boolean isVerified, List<GrantedAuthority> authorities){
         return new CustomUserPrincipal(userId,email,null,isVerified,authorities);
     }
-
 
 
     @Override

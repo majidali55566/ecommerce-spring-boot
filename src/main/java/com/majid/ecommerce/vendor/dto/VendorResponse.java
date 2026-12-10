@@ -5,7 +5,7 @@ import com.majid.ecommerce.identity.dto.UserDto;
 import java.time.OffsetDateTime;
 
 
-public record ApplyVendorResponse(
+public record VendorResponse(
         Long storeId,
         String storeName,
         String businessEmail,
@@ -15,6 +15,7 @@ public record ApplyVendorResponse(
         String logoUrl,
         StoreStatus storeStatus,
         OffsetDateTime createdAt,
+        String accessToken,
         UserDto user
 ) {
 }

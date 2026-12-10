@@ -37,8 +37,8 @@ public class User {
 
     @NotNull
     @ColumnDefault("false")
-    @Column(name = "is_varified", nullable = false)
-    private Boolean isVarified;
+    @Column(name = "is_verified", nullable = false)
+    private Boolean isVerified;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

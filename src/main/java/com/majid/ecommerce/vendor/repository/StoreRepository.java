@@ -19,4 +19,7 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
 
     boolean existsByBusinessEmailAndStoreIdNot(String businessEmail, Long storeId);
 
+
+
+
 }

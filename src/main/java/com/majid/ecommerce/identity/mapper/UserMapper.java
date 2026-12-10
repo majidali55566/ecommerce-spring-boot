@@ -12,7 +12,7 @@ import org.mapstruct.ReportingPolicy;
 public interface UserMapper {
     UserDto toDto(User user);
     @Mapping(target = "userId",ignore = true)
-    @Mapping(target = "isVarified",ignore = true)
+    @Mapping(target = "isVerified",ignore = true)
     @Mapping(target = "roles",ignore = true)
     User toEntity(RegisterUserRequest request);
 }

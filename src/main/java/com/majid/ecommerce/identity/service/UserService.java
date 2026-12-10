@@ -32,7 +32,7 @@ public class UserService {
         User userToSave;
         if (existingUser.isPresent()) {
             User existing=existingUser.get();
-            if(Boolean.TRUE.equals(existing.getIsVarified())){
+            if(Boolean.TRUE.equals(existing.getIsVerified())){
                 throw new DuplicateResourceException("Email is already registered");
             }
             userToSave=existing;
@@ -45,7 +45,7 @@ public class UserService {
             userToSave.setPhoneNumber(request.phoneNumber());
             userToSave.setFirstName(request.firstName());
             userToSave.setPassword(passwordEncoder.encode(request.password()));
-            userToSave.setIsVarified(false);
+            userToSave.setIsVerified(false);
             Role role= roleRepository.findByRoleName(RoleType.ROLE_CUSTOMER.name()).orElseThrow(()->
                     new ResourceNotFoundException("Role Name not found"));
             userToSave.getRoles().add(role);
@@ -61,11 +61,11 @@ public class UserService {
                 .orElseThrow(()->
                 new ResourceNotFoundException("Email is not registered Please register again"));
 
-        if(existingUser.getIsVarified())
+        if(existingUser.getIsVerified())
           throw new DuplicateResourceException("Email is already registered");
 
         otpService.verifyOtp(existingUser.getUserId(),OtpType.EMAIL_VERIFICATION,request.otp());
-        existingUser.setIsVarified(true);
+        existingUser.setIsVerified(true);
         userRepository.save(existingUser);
         return userMapper.toDto(existingUser);
     }
@@ -75,7 +75,7 @@ public class UserService {
                 .orElseThrow(()->
                 new ResourceNotFoundException("Email is not registered Please register again"));
 
-        if(existingUser.getIsVarified())
+        if(existingUser.getIsVerified())
             throw new DuplicateResourceException("Email is already registered");
 
         otpService.createAndSend(existingUser.getUserId(),OtpType.EMAIL_VERIFICATION);

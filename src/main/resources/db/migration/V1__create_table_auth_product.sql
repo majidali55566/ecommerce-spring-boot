@@ -6,7 +6,7 @@ CREATE TABLE users
     first_name    VARCHAR(100) NOT NULL,
     last_name     VARCHAR(100),
     phone         VARCHAR(30),
-    is_varified    BOOLEAN NOT NULL DEFAULT FALSE,
+    is_verified    BOOLEAN NOT NULL DEFAULT FALSE,
 
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
@@ -73,7 +73,7 @@ CREATE TABLE categories
     slug       VARCHAR(180) NOT NULL UNIQUE,
     sort_order INT          NOT NULL DEFAULT 0,
     is_active  BOOLEAN      NOT NULL DEFAULT TRUE,
-    create_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX idx_categories_active_tree ON
@@ -89,8 +89,8 @@ CREATE TABLE products
     description TEXT,
     brand       VARCHAR(150),
     status      VARCHAR(30)  NOT NULL DEFAULT 'DRAFT',
-    create_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-    update_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
     UNIQUE (store_id, slug)
 );
@@ -107,12 +107,16 @@ CREATE TABLE product_variants
 (
     id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     product_id       BIGINT         NOT NULL REFERENCES products (id),
+    store_id         BIGINT         NOT NULL REFERENCES stores (id),
     sku              VARCHAR(100)   NOT NULL UNIQUE,
     price            NUMERIC(12, 2) NOT NULL,
     compare_at_price NUMERIC(12, 2),
     attributes       JSONB          NOT NULL DEFAULT '{}',
     status           VARCHAR(30)    NOT NULL DEFAULT 'ACTIVE',
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
+    UNIQUE (store_id,sku),
     CHECK (price >= 0),
     CHECK (compare_at_price IS NULL OR compare_at_price >= 0)
 );

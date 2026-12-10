@@ -5,5 +5,5 @@ public record UserDto (
     Long  userId,
     String  firstName,
     String  email,
-    boolean isVarified
+    boolean isVerified
 ){}
