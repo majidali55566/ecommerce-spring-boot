@@ -1,14 +1,11 @@
 package com.majid.ecommerce.vendor.mapper;
 
 
-import com.majid.ecommerce.vendor.dto.ApplyVendorRequest;
+import com.majid.ecommerce.vendor.dto.ApplyStoreRequest;
 import com.majid.ecommerce.vendor.dto.UpdateStoreRequest;
 import com.majid.ecommerce.vendor.dto.VendorResponse;
 import com.majid.ecommerce.vendor.entity.Store;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring",unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface StoreMapper {
@@ -18,7 +15,7 @@ public interface StoreMapper {
     @Mapping(target = "user",ignore = true)
     @Mapping(target = "storeStatus",ignore = true)
     @Mapping(target = "createdAt",ignore = true)
-    Store toEntity(ApplyVendorRequest request);
+    Store toEntity(ApplyStoreRequest request);
 
     VendorResponse toApplyVendorResponseDto(Store store, String accessToken);
     @Mapping(target = "accessToken",ignore = true)
@@ -31,7 +28,14 @@ public interface StoreMapper {
     @Mapping(target = "commissionRate",ignore = true)
     @Mapping(target = "slug",ignore = true)
     @Mapping(target = "createdAt",ignore = true)
-    void updateEntity(ApplyVendorRequest request, @MappingTarget Store store);
+    void updateEntity(ApplyStoreRequest request, @MappingTarget Store store);
 
 
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "storeId",ignore = true)
+    @Mapping(target = "user",ignore = true)
+    @Mapping(target = "storeStatus",ignore = true)
+    @Mapping(target = "commissionRate",ignore = true)
+    @Mapping(target = "createdAt",ignore = true)
+    void updateStoreFromDto(UpdateStoreRequest request,@MappingTarget Store store );
 }

@@ -8,6 +8,12 @@ import jakarta.validation.constraints.Size;
 public record UpdateStoreRequest(
         @Size(min = 3, max = 100, message = "Name must be between 3 and 100 characters")
         String storeName,
+        @Size(min = 3, max = 100, message = "Slug must be between 3 and 100 characters")
+        @Pattern(
+                regexp = "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                message = "Slug must contain only lowercase letters, numbers, and hyphens"
+        )
+        String slug,
 
         @Email(message = "Must be an email")
         String businessEmail,

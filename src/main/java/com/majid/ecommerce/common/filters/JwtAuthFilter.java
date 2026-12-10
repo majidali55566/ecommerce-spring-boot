@@ -29,7 +29,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
-        log.info("jwt :: {}",authHeader);
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             try {
                 Claims claims = jwtService.parseAccessToken(authHeader.substring(7));

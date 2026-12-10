@@ -57,6 +57,7 @@ CREATE TABLE stores
     status          VARCHAR(30)   NOT NULL DEFAULT 'PENDING',
     commission_rate NUMERIC(5, 2) NOT NULL DEFAULT 10.00,
     created_at      TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
     CONSTRAINT chk_store_status
         CHECK (status IN ('PENDING', 'ACTIVE', 'SUSPENDED', 'REJECTED')),
@@ -73,7 +74,9 @@ CREATE TABLE categories
     slug       VARCHAR(180) NOT NULL UNIQUE,
     sort_order INT          NOT NULL DEFAULT 0,
     is_active  BOOLEAN      NOT NULL DEFAULT TRUE,
-    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+
 );
 
 CREATE INDEX idx_categories_active_tree ON
@@ -88,9 +91,18 @@ CREATE TABLE products
     slug        VARCHAR(280) NOT NULL,
     description TEXT,
     brand       VARCHAR(150),
-    status      VARCHAR(30)  NOT NULL DEFAULT 'DRAFT',
+    status      VARCHAR(30)  NOT NULL DEFAULT 'DRAFT' CHECK(status IN (
+    'DRAFT',
+       'ACTIVE',
+       'INACTIVE',
+       'ARCHIVED',
+       'PENDING_REVIEW',
+       'SUSPENDED',
+       'REJECTED'
+    )),
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+
 
     UNIQUE (store_id, slug)
 );
@@ -108,7 +120,7 @@ CREATE TABLE product_variants
     id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     product_id       BIGINT         NOT NULL REFERENCES products (id),
     store_id         BIGINT         NOT NULL REFERENCES stores (id),
-    sku              VARCHAR(100)   NOT NULL UNIQUE,
+    sku              VARCHAR(100)   NOT NULL,
     price            NUMERIC(12, 2) NOT NULL,
     compare_at_price NUMERIC(12, 2),
     attributes       JSONB          NOT NULL DEFAULT '{}',

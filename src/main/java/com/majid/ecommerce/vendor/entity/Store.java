@@ -1,6 +1,7 @@
 package com.majid.ecommerce.vendor.entity;
 
 
+import com.majid.ecommerce.catalogAndproduct.entity.BaseAuditableEntity;
 import com.majid.ecommerce.identity.entity.User;
 import com.majid.ecommerce.vendor.dto.StoreStatus;
 import jakarta.persistence.*;
@@ -50,7 +51,7 @@ public class Store {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt=OffsetDateTime.now();
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id",nullable = false,unique = true)
     private User user;
 

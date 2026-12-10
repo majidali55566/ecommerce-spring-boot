@@ -36,6 +36,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(c->
                     c.requestMatchers("/auth/**").permitAll()
+                            .requestMatchers("/categories/**").permitAll()
                             .requestMatchers("/vendors/**").authenticated()
                     .anyRequest().authenticated())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

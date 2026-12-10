@@ -1,17 +1,14 @@
 package com.majid.ecommerce.vendor.service;
 
-import com.majid.ecommerce.common.config.JwtConfig;
-import com.majid.ecommerce.common.entity.CustomUserPrincipal;
 import com.majid.ecommerce.common.exceptions.AccessDeniedException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import com.majid.ecommerce.common.exceptions.StoreApplicationConflictException;
-import com.majid.ecommerce.common.services.JwtService;
 import com.majid.ecommerce.identity.dto.RoleType;
 import com.majid.ecommerce.identity.entity.Role;
 import com.majid.ecommerce.identity.entity.User;
 import com.majid.ecommerce.identity.repository.RoleRepository;
 import com.majid.ecommerce.identity.repository.UserRepository;
-import com.majid.ecommerce.vendor.dto.ApplyVendorRequest;
+import com.majid.ecommerce.vendor.dto.ApplyStoreRequest;
 import com.majid.ecommerce.vendor.dto.UpdateStoreRequest;
 import com.majid.ecommerce.vendor.dto.VendorResponse;
 import com.majid.ecommerce.vendor.dto.StoreStatus;
@@ -38,9 +35,8 @@ public class StoreService {
     private final RoleRepository roleRepository;
 
 
-
     @Transactional
-    public Store applyForStore(ApplyVendorRequest request, Long userId) {
+    public Store applyForStore(ApplyStoreRequest request, Long userId) {
         User user = userRepository.findByIdWithRoles(userId).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         boolean hasCustomerRole = user.getRoles() != null && user.getRoles().stream()
                 .anyMatch(r -> RoleType.ROLE_CUSTOMER.name().equals(r.getRoleName()));
@@ -69,6 +65,7 @@ public class StoreService {
                         throw new StoreApplicationConflictException("Business email already exists");
                     }
                     storeMapper.updateEntity(request, store);
+                    store.setSlug(normalizedSlug);
                     store.setStoreStatus(StoreStatus.PENDING);
                 }
             }
@@ -96,7 +93,7 @@ public class StoreService {
 
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public VendorResponse me(Long userId) {
         Store store = storeRepository.findByUser_UserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
@@ -114,15 +111,22 @@ public class StoreService {
                     "Cannot update store while status is " + store.getStoreStatus()
             );
         }
+
+        String normalizedSlug = null;
+        if (request.slug() != null) {
+            normalizedSlug = request.slug().trim().toLowerCase();
+            if (storeRepository.existsBySlugAndStoreIdNot(normalizedSlug, store.getStoreId())) {
+                throw new StoreApplicationConflictException("Slug already exists");
+            }
+        }
+
         if (request.businessEmail() != null &&
                 storeRepository.existsByBusinessEmailAndStoreIdNot(request.businessEmail(), store.getStoreId())) {
             throw new StoreApplicationConflictException("Business email already exists");
         }
-        store.setStoreName(request.storeName());
-        store.setBusinessEmail(request.businessEmail());
-        store.setBusinessPhone(request.businessPhone());
-        store.setDescription(request.description());
-        store.setLogoUrl(request.logoUrl());
+        storeMapper.updateStoreFromDto(request, store);
+        if(normalizedSlug !=null)
+            store.setSlug(normalizedSlug);
         try {
             Store updatedStore = storeRepository.saveAndFlush(store);
 

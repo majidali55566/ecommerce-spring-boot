@@ -28,3 +28,8 @@ spring:
   app:
     otp:
       HmacConfig: ${OTP_HMAC_SECRET}
+
+  jackson:
+      time-zone: Asia/Karachi
+      serialization:
+      write-dates-as-timestamps: false
