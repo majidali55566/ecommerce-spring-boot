@@ -1,12 +1,12 @@
-package com.majid.ecommerce.catalogAndproduct.controller;
+package com.majid.ecommerce.catalog.controller;
 
 
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
-import com.majid.ecommerce.catalogAndproduct.dto.CategoriesResponse;
-import com.majid.ecommerce.catalogAndproduct.dto.CategoryResponse;
-import com.majid.ecommerce.catalogAndproduct.entity.Category;
-import com.majid.ecommerce.catalogAndproduct.mapper.CategoryMapper;
-import com.majid.ecommerce.catalogAndproduct.repository.CategoryRepository;
+import com.majid.ecommerce.catalog.dto.CategoriesResponse;
+import com.majid.ecommerce.catalog.dto.CategoryResponse;
+import com.majid.ecommerce.catalog.entity.Category;
+import com.majid.ecommerce.catalog.mapper.CategoryMapper;
+import com.majid.ecommerce.catalog.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

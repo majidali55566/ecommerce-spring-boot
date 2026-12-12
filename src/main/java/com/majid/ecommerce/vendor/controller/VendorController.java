@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
-@RequestMapping("/vendors")
+@RequestMapping("/vendors/store")
 @RequiredArgsConstructor
 public class VendorController {
 
@@ -31,7 +31,7 @@ public class VendorController {
     private final JwtConfig jwtConfig;
     private final StoreMapper storeMapper;
 
-    @PostMapping("/store")
+    @PostMapping()
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<VendorResponse> apply(@Valid @RequestBody ApplyStoreRequest request
             , @AuthenticationPrincipal CustomUserPrincipal principal, HttpServletResponse response) {
@@ -49,14 +49,14 @@ public class VendorController {
         return ResponseEntity.status(HttpStatus.CREATED).body(vendorResponse);
     }
 
-    @GetMapping("/store")
+    @GetMapping()
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<VendorResponse> me(@AuthenticationPrincipal CustomUserPrincipal principal) {
         VendorResponse response = storeService.me(principal.getUserId());
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/store")
+    @PutMapping()
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<VendorResponse> updateStore(
             @Valid @RequestBody UpdateStoreRequest request

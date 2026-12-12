@@ -1,4 +1,4 @@
-package com.majid.ecommerce.catalogAndproduct.dto;
+package com.majid.ecommerce.catalog.dto;
 
 public enum ProductStatus {
     DRAFT,

@@ -1,6 +1,6 @@
-package com.majid.ecommerce.catalogAndproduct.repository;
+package com.majid.ecommerce.catalog.repository;
 
-import com.majid.ecommerce.catalogAndproduct.entity.Category;
+import com.majid.ecommerce.catalog.entity.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -20,6 +20,8 @@ public interface CategoryRepository extends JpaRepository<Category,Long> {
     List<Category> findAllActiveCategories();
 
     Optional<Category> findBySlug(String slug);
+
+    Optional<Category> findByCategoryId(Long categoryId);
 
 
 }

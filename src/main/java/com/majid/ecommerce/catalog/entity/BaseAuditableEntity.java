@@ -1,4 +1,4 @@
-package com.majid.ecommerce.catalogAndproduct.entity;
+package com.majid.ecommerce.catalog.entity;
 
 
 import jakarta.persistence.Column;

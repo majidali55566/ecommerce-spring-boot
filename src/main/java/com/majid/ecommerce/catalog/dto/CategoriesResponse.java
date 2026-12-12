@@ -1,4 +1,4 @@
-package com.majid.ecommerce.catalogAndproduct.dto;
+package com.majid.ecommerce.catalog.dto;
 
 import java.util.ArrayList;
 import java.util.List;

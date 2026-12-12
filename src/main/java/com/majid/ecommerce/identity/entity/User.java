@@ -1,6 +1,6 @@
 package com.majid.ecommerce.identity.entity;
 
-import com.majid.ecommerce.catalogAndproduct.entity.BaseAuditableEntity;
+import com.majid.ecommerce.catalog.entity.BaseAuditableEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;

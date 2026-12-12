@@ -1,6 +1,5 @@
 package com.majid.ecommerce.vendor.service;
 
-import com.majid.ecommerce.common.exceptions.AccessDeniedException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import com.majid.ecommerce.common.exceptions.StoreApplicationConflictException;
 import com.majid.ecommerce.identity.dto.RoleType;
@@ -18,6 +17,7 @@ import com.majid.ecommerce.vendor.repository.StoreRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

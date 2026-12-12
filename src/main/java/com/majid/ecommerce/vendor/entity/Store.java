@@ -1,7 +1,6 @@
 package com.majid.ecommerce.vendor.entity;
 
 
-import com.majid.ecommerce.catalogAndproduct.entity.BaseAuditableEntity;
 import com.majid.ecommerce.identity.entity.User;
 import com.majid.ecommerce.vendor.dto.StoreStatus;
 import jakarta.persistence.*;
