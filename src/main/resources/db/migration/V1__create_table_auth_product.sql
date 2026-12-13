@@ -69,7 +69,7 @@ CREATE TABLE stores
 CREATE TABLE categories
 (
     id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    parent_id  BIGINT       REFERENCES categories (id) ON DELETE SET NULL,
+    parent_id  BIGINT       REFERENCES categories (id) ON DELETE RESTRICT,
     name       VARCHAR(150) NOT NULL,
     slug       VARCHAR(180) NOT NULL UNIQUE,
     sort_order INT          NOT NULL DEFAULT 0,
@@ -86,7 +86,7 @@ CREATE TABLE products
 (
     id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     store_id    BIGINT       NOT NULL REFERENCES stores (id),
-    category_id BIGINT REFERENCES categories (id),
+    category_id BIGINT NOT NULL REFERENCES categories (id),
     name        VARCHAR(250) NOT NULL,
     slug        VARCHAR(280) NOT NULL,
     description TEXT,

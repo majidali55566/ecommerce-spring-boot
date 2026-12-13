@@ -1,4 +1,4 @@
-package com.majid.ecommerce.common.config;
+package com.majid.ecommerce.identity.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

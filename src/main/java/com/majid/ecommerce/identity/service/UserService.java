@@ -2,14 +2,17 @@ package com.majid.ecommerce.identity.service;
 
 import com.majid.ecommerce.common.exceptions.DuplicateResourceException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
+import com.majid.ecommerce.identity.api.RoleType;
 import com.majid.ecommerce.identity.dto.OtpType;
 import com.majid.ecommerce.identity.dto.*;
+import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import com.majid.ecommerce.identity.entity.Role;
 import com.majid.ecommerce.identity.entity.User;
 import com.majid.ecommerce.identity.mapper.UserMapper;
 import com.majid.ecommerce.identity.repository.RoleRepository;
 import com.majid.ecommerce.identity.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +27,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final OtpService otpService;
     private final RoleRepository roleRepository;
+    private final JwtService jwtService;
 
     @Transactional
     public UserDto registerUser(RegisterUserRequest request) {
@@ -81,5 +85,14 @@ public class UserService {
         otpService.createAndSend(existingUser.getUserId(),OtpType.EMAIL_VERIFICATION);
     }
 
+
+    public String refreshAccessToken(String refreshToken){
+        Long userId = jwtService.validateRefreshTokenAndGetUserId(refreshToken);
+
+        User user = userRepository.findByIdWithRoles(userId)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        CustomUserPrincipal principal=CustomUserPrincipal.from(user);
+        return jwtService.generateAccessToken(principal);
+    }
 
 }

@@ -15,7 +15,6 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @Table(name = "stores")
-@ToString(exclude = "user")
 public class Store {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,8 +49,7 @@ public class Store {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt=OffsetDateTime.now();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id",nullable = false,unique = true)
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
 }

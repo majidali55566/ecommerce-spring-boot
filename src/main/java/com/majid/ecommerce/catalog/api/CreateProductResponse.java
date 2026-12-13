@@ -1,8 +1,12 @@
-package com.majid.ecommerce.catalog.dto;
+package com.majid.ecommerce.catalog.api;
+
+import com.majid.ecommerce.catalog.dto.CategorySummary;
+import com.majid.ecommerce.catalog.dto.ProductImageResponse;
+import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
 
 import java.util.List;
 
-public record ProductCreateResponse(
+public record CreateProductResponse(
         Long productId,
         CategorySummary category,
         String productName,

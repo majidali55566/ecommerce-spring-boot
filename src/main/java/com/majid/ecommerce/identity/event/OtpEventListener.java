@@ -1,6 +1,6 @@
 package com.majid.ecommerce.identity.event;
 
-import com.majid.ecommerce.common.services.EmailService;
+import com.majid.ecommerce.identity.service.EmailService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;

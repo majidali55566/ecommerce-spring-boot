@@ -1,5 +1,6 @@
 package com.majid.ecommerce.catalog.entity;
 
+import com.majid.ecommerce.common.entity.BaseAuditableEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -1,4 +1,4 @@
-package com.majid.ecommerce.identity.dto;
+package com.majid.ecommerce.identity.api;
 
 public enum RoleType{
         ROLE_CUSTOMER,

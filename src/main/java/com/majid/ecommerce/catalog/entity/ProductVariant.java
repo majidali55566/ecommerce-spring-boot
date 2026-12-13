@@ -2,7 +2,7 @@ package com.majid.ecommerce.catalog.entity;
 
 
 import com.majid.ecommerce.catalog.dto.VariantStatus;
-import com.majid.ecommerce.vendor.entity.Store;
+import com.majid.ecommerce.common.entity.BaseAuditableEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -31,9 +31,8 @@ public class ProductVariant extends BaseAuditableEntity {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "store_id", nullable = false)
-    private Store store;
+    @Column(name = "store_id", nullable = false)
+    private Long storeId;
 
     @Column(name = "sku",nullable = false)
     private String sku;

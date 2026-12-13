@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface StoreRepository extends JpaRepository<Store, Long> {
-    Optional<Store> findByUser_UserId(Long userUserId);
+    Optional<Store> findByUserId(Long userUserId);
 
     boolean existsBySlug(String slug);
 

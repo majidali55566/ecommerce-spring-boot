@@ -1,4 +1,4 @@
-package com.majid.ecommerce.common.entity;
+package com.majid.ecommerce.identity.api;
 
 import com.majid.ecommerce.identity.entity.User;
 import lombok.Getter;

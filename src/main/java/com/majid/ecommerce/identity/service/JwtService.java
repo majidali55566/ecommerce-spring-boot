@@ -1,7 +1,7 @@
-package com.majid.ecommerce.common.services;
+package com.majid.ecommerce.identity.service;
 
-import com.majid.ecommerce.common.config.JwtConfig;
-import com.majid.ecommerce.common.entity.CustomUserPrincipal;
+import com.majid.ecommerce.identity.config.JwtConfig;
+import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -44,11 +44,22 @@ public class JwtService {
     }
 
 
+    public Long validateRefreshTokenAndGetUserId(String refreshToken) {
+        Claims claims = parseRefreshToken(refreshToken);
+        return getUserId(claims);
+    }
+
 
 
     public Claims parseAccessToken(String token) {
+      return  parseToken(token,"access");
+    }
+    public Claims parseRefreshToken(String token){
+        return parseToken(token,"refresh");
+    }
+    public Claims parseToken(String token, String expectedTokenType) {
         Claims claims = getClaims(token);
-        if (!"access".equals(claims.get("token_type", String.class))) {
+        if (!expectedTokenType.equals(claims.get("token_type", String.class))) {
             throw new JwtException("Invalid token type");
         }
         return claims;

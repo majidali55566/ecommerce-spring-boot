@@ -2,7 +2,7 @@ package com.majid.ecommerce.catalog.entity;
 
 
 import com.majid.ecommerce.catalog.dto.ProductStatus;
-import com.majid.ecommerce.vendor.entity.Store;
+import com.majid.ecommerce.common.entity.BaseAuditableEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,9 +25,8 @@ public class Product extends BaseAuditableEntity {
     @Column(name = "id")
     private Long productId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "store_id",nullable = false)
-    private Store store;
+    @Column(name = "store_id", nullable = false)
+    private Long storeId;
 
     @ManyToOne(fetch =FetchType.LAZY)
     @JoinColumn(name="category_id",nullable = false)

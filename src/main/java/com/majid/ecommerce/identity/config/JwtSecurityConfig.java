@@ -1,4 +1,4 @@
-package com.majid.ecommerce.common.config;
+package com.majid.ecommerce.identity.config;
 
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;

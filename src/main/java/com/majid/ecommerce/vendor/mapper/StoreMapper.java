@@ -12,18 +12,16 @@ public interface StoreMapper {
 
     @Mapping(target = "storeId",ignore = true)
     @Mapping(target = "commissionRate",ignore = true)
-    @Mapping(target = "user",ignore = true)
+    @Mapping(target = "userId",ignore = true)
     @Mapping(target = "storeStatus",ignore = true)
     @Mapping(target = "createdAt",ignore = true)
     Store toEntity(ApplyStoreRequest request);
 
-    VendorResponse toApplyVendorResponseDto(Store store, String accessToken);
-    @Mapping(target = "accessToken",ignore = true)
     VendorResponse toApplyVendorResponseDto(Store store);
 
 
     @Mapping(target = "storeId",ignore = true)
-    @Mapping(target = "user",ignore = true)
+    @Mapping(target = "userId",ignore = true)
     @Mapping(target = "storeStatus",ignore = true)
     @Mapping(target = "commissionRate",ignore = true)
     @Mapping(target = "slug",ignore = true)
@@ -33,7 +31,7 @@ public interface StoreMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "storeId",ignore = true)
-    @Mapping(target = "user",ignore = true)
+    @Mapping(target = "userId",ignore = true)
     @Mapping(target = "storeStatus",ignore = true)
     @Mapping(target = "commissionRate",ignore = true)
     @Mapping(target = "createdAt",ignore = true)

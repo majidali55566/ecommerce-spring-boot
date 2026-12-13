@@ -21,7 +21,6 @@ public interface CategoryRepository extends JpaRepository<Category,Long> {
 
     Optional<Category> findBySlug(String slug);
 
-    Optional<Category> findByCategoryId(Long categoryId);
 
 
 }

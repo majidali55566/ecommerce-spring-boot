@@ -1,4 +1,4 @@
-package com.majid.ecommerce.common.services;
+package com.majid.ecommerce.identity.service;
 
 import com.majid.ecommerce.identity.dto.OtpType;
 import lombok.RequiredArgsConstructor;

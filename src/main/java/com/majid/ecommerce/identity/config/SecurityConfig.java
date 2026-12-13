@@ -1,7 +1,7 @@
-package com.majid.ecommerce.common.config;
+package com.majid.ecommerce.identity.config;
 
-import com.majid.ecommerce.common.filters.JwtAuthFilter;
-import com.majid.ecommerce.common.services.CustomUserDetailsService;
+import com.majid.ecommerce.identity.filters.JwtAuthFilter;
+import com.majid.ecommerce.identity.service.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

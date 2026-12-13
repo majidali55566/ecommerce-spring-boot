@@ -1,6 +1,6 @@
-package com.majid.ecommerce.common.services;
+package com.majid.ecommerce.identity.service;
 
-import com.majid.ecommerce.common.entity.CustomUserPrincipal;
+import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import com.majid.ecommerce.identity.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;

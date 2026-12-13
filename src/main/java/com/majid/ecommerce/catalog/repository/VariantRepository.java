@@ -12,11 +12,10 @@ import java.util.Set;
 
 @Repository
 public interface VariantRepository extends CrudRepository<ProductVariant,Long> {
-    boolean existsBySkuAndStore_StoreId(String sku, Long storeId);
 
     @Query("""
     select v.sku from ProductVariant v
-    where v.store.storeId = :storeId and v.sku in :skus
+    where v.storeId = :storeId and v.sku in :skus
     """)
     Set<String> findExistingSkus(@Param("storeId") Long storeId, @Param("skus") Collection<String> skus);
 }

@@ -1,7 +1,7 @@
-package com.majid.ecommerce.common.filters;
+package com.majid.ecommerce.identity.filters;
 
-import com.majid.ecommerce.common.entity.CustomUserPrincipal;
-import com.majid.ecommerce.common.services.JwtService;
+import com.majid.ecommerce.identity.api.CustomUserPrincipal;
+import com.majid.ecommerce.identity.service.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;

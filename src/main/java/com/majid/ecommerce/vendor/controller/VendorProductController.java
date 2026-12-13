@@ -1,10 +1,11 @@
 package com.majid.ecommerce.vendor.controller;
 
 
-import com.majid.ecommerce.catalog.dto.CreateProductRequest;
-import com.majid.ecommerce.catalog.dto.ProductCreateResponse;
-import com.majid.ecommerce.catalog.service.ProductService;
-import com.majid.ecommerce.common.entity.CustomUserPrincipal;
+import com.majid.ecommerce.catalog.api.CreateProductRequest;
+import com.majid.ecommerce.catalog.api.CreateProductResponse;
+import com.majid.ecommerce.catalog.api.ProductManagement;
+import com.majid.ecommerce.identity.api.CustomUserPrincipal;
+import com.majid.ecommerce.vendor.service.VendorStoreService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,15 +24,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class VendorProductController {
 
-    private final ProductService productService;
+    private final ProductManagement productManagement;
+    private final VendorStoreService vendorStoreService;
 
 
     @PostMapping()
     @PreAuthorize("hasRole('VENDOR')")
-    public ResponseEntity<ProductCreateResponse> createProduct(@Valid @RequestBody CreateProductRequest request, @AuthenticationPrincipal CustomUserPrincipal principal){
-
-      ProductCreateResponse response= productService.createProduct(request,principal.getUserId());
-
+    public ResponseEntity<CreateProductResponse> createProduct(@Valid @RequestBody CreateProductRequest request, @AuthenticationPrincipal CustomUserPrincipal principal) {
+        Long activeStoreId = vendorStoreService.requireActiveStoreId(principal.getUserId());
+        CreateProductResponse response = productManagement.createProduct(request, activeStoreId);
         return ResponseEntity.ok().body(response);
     }
 }

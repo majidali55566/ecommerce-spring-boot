@@ -1,5 +1,7 @@
-package com.majid.ecommerce.catalog.dto;
+package com.majid.ecommerce.catalog.api;
 
+import com.majid.ecommerce.catalog.dto.ProductImageRequest;
+import com.majid.ecommerce.catalog.dto.ProductVariantRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

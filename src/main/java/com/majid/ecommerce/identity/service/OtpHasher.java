@@ -1,6 +1,6 @@
 package com.majid.ecommerce.identity.service;
 
-import com.majid.ecommerce.common.config.HmacConfig;
+import com.majid.ecommerce.identity.config.HmacConfig;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;

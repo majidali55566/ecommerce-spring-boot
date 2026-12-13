@@ -2,11 +2,9 @@ package com.majid.ecommerce.vendor.service;
 
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import com.majid.ecommerce.common.exceptions.StoreApplicationConflictException;
-import com.majid.ecommerce.identity.dto.RoleType;
-import com.majid.ecommerce.identity.entity.Role;
-import com.majid.ecommerce.identity.entity.User;
-import com.majid.ecommerce.identity.repository.RoleRepository;
-import com.majid.ecommerce.identity.repository.UserRepository;
+import com.majid.ecommerce.identity.api.IdentityUserApi;
+import com.majid.ecommerce.identity.api.UserIdentity;
+import com.majid.ecommerce.identity.api.RoleType;
 import com.majid.ecommerce.vendor.dto.ApplyStoreRequest;
 import com.majid.ecommerce.vendor.dto.UpdateStoreRequest;
 import com.majid.ecommerce.vendor.dto.VendorResponse;
@@ -26,25 +24,36 @@ import java.util.Optional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StoreService {
+public class VendorStoreService {
 
+    private final IdentityUserApi userIdentityImp;
 
-    private final UserRepository userRepository;
     private final StoreRepository storeRepository;
     private final StoreMapper storeMapper;
-    private final RoleRepository roleRepository;
+
+
+    public Long requireActiveStoreId(Long userId){
+        Store store = storeRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Store not found for given user"));
+        if (store.getStoreStatus() != StoreStatus.ACTIVE) {
+            throw new AccessDeniedException("Cannot manage products while store is not active");
+        }
+        return store.getStoreId();
+    }
 
 
     @Transactional
     public Store applyForStore(ApplyStoreRequest request, Long userId) {
-        User user = userRepository.findByIdWithRoles(userId).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        boolean hasCustomerRole = user.getRoles() != null && user.getRoles().stream()
-                .anyMatch(r -> RoleType.ROLE_CUSTOMER.name().equals(r.getRoleName()));
+       UserIdentity user= userIdentityImp.getUserIdentity(userId);
+        boolean hasCustomerRole = user.roles() != null && user.roles().contains(RoleType.ROLE_CUSTOMER.name());
 
-        if (!Boolean.TRUE.equals(user.getIsVerified()) || !hasCustomerRole)
+
+
+
+        if (!user.isVerified() || !hasCustomerRole)
             throw new AccessDeniedException("User must be a verified customer to apply.");
 
-        Optional<Store> existingStore = storeRepository.findByUser_UserId(user.getUserId());
+        Optional<Store> existingStore = storeRepository.findByUserId(user.userId());
 
         String normalizedSlug = request.slug().trim().toLowerCase();
 
@@ -78,10 +87,7 @@ public class StoreService {
             }
             store = storeMapper.toEntity(request);
             store.setSlug(normalizedSlug);
-            store.setUser(user);
-            Role role = roleRepository.findByRoleName(RoleType.ROLE_VENDOR.name()).
-                    orElseThrow(() -> new ResourceNotFoundException("Role not found"));
-            user.getRoles().add(role);
+            store.setUserId(user.userId());
             store.setStoreStatus(StoreStatus.PENDING);
         }
         try {
@@ -95,14 +101,14 @@ public class StoreService {
 
     @Transactional(readOnly = true)
     public VendorResponse me(Long userId) {
-        Store store = storeRepository.findByUser_UserId(userId)
+        Store store = storeRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
         return storeMapper.toApplyVendorResponseDto(store);
     }
 
     @Transactional
     public VendorResponse updateStoreByUserId(UpdateStoreRequest request, Long userId) {
-        Store store = storeRepository.findByUser_UserId(userId)
+        Store store = storeRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
 
         if (store.getStoreStatus() != StoreStatus.APPROVED

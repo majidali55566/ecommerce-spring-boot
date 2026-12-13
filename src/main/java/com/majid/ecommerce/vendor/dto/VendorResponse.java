@@ -7,6 +7,7 @@ import java.time.OffsetDateTime;
 
 public record VendorResponse(
         Long storeId,
+        Long userId,
         String storeName,
         String businessEmail,
         String businessPhone,
@@ -14,8 +15,5 @@ public record VendorResponse(
         String description,
         String logoUrl,
         StoreStatus storeStatus,
-        OffsetDateTime createdAt,
-        String accessToken,
-        UserDto user
-) {
+        OffsetDateTime createdAt) {
 }
