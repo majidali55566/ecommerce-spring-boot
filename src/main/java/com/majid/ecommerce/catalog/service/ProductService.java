@@ -105,15 +105,40 @@ public class ProductService {
     public void updateProductDetails(UpdateProductDetailsRequest request,
                                      Long storeId, Long productId) {
 
-        Category category = getValidCategory(request.categoryId());
-        String normalizedSlug = request.productSlug().trim().toLowerCase();
-        if (productRepository.existsByProductSlugAndStoreIdNot(normalizedSlug, storeId)) {
-            throw new DuplicateResourceException("Slug with another product already exists.");
-        }
-
         Product product = productRepository
                 .findByProductIdAndStoreId(productId, storeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
+        Product productToUpdate=new Product();
+
+            boolean isCategoryChanged= request.categoryId() !=null && request.categoryId()!=product.getCategory().getCategoryId();
+            if(isCategoryChanged) {
+                if (product.getStatus() == ProductStatus.DRAFT || product.getStatus() == ProductStatus.INACTIVE || product.getStatus()==ProductStatus.REJECTED) {
+                    Category category = getValidCategory(request.categoryId());
+                    product.setCategory(category);
+                }
+            }else {
+                throw new IllegalStateException("Can not update category");
+            }
+            boolean isSlugChanged=request.productSlug()!= null && !request.productSlug().equals(product.getProductSlug());
+            if(isSlugChanged && product.getStatus()==ProductStatus.DRAFT) {
+                String normalizedSlug = request.productSlug().trim().toLowerCase();
+
+                if (productRepository.existsByProductSlugAndStoreIdNot(normalizedSlug, storeId)) {
+                    throw new DuplicateResourceException("Slug with another product already exists.");
+                }
+                productToUpdate.setProductSlug(normalizedSlug);
+            }
+            if(request.productImages()!=null && !request.productImages().isEmpty()) {
+
+
+            }
+            product.setProductImages(request.productImages());
+
+
+        }
+
+
 
 
 

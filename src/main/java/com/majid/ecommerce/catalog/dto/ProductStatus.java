@@ -7,5 +7,7 @@ public enum ProductStatus {
     ARCHIVED,
     PENDING_REVIEW,
     SUSPENDED,
-    REJECTED
+    REJECTED;
+
+
 }
