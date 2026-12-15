@@ -133,7 +133,7 @@ public class ProductService {
 
 
             }
-            product.setProductImages(request.productImages());
+            //product.setProductImages(request.productImages());
 
 
         }
@@ -142,7 +142,7 @@ public class ProductService {
 
 
 
-    }
+
 
     private Category getValidCategory(Long categoryId) {
         Category category = categoryRepository.findById(categoryId)

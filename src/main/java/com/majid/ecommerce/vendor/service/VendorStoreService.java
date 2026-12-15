@@ -21,12 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class VendorStoreService {
 
-    private final IdentityUserApi userIdentityImp;
+    private final IdentityUserApi userIdentityApi;
 
     private final StoreRepository storeRepository;
     private final StoreMapper storeMapper;
@@ -44,7 +43,7 @@ public class VendorStoreService {
 
     @Transactional
     public Store applyForStore(ApplyStoreRequest request, Long userId) {
-       UserIdentity user= userIdentityImp.getUserIdentity(userId);
+       UserIdentity user= userIdentityApi.getUserIdentity(userId);
         boolean hasCustomerRole = user.roles() != null && user.roles().contains(RoleType.ROLE_CUSTOMER.name());
 
 

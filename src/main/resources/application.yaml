@@ -28,6 +28,10 @@ spring:
   app:
     otp:
       HmacConfig: ${OTP_HMAC_SECRET}
+    storage:
+      s3:
+        bucket: ${AWS_S3_BUCKET}
+        region: ${AWS_S3_REGION}
 
   jackson:
       time-zone: Asia/Karachi
