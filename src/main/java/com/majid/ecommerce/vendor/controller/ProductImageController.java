@@ -2,8 +2,7 @@ package com.majid.ecommerce.vendor.controller;
 
 import com.majid.ecommerce.catalog.api.GenerateProductImageUploadRequest;
 import com.majid.ecommerce.catalog.api.ProductImageManagement;
-import com.majid.ecommerce.catalog.service.ProductImageUploadService;
-import com.majid.ecommerce.common.storage.api.UploadUrlResponse;
+import com.majid.ecommerce.catalog.api.ProductImageUploadResponse;
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import com.majid.ecommerce.vendor.service.VendorStoreService;
 import jakarta.validation.Valid;
@@ -23,12 +22,12 @@ public class ProductImageController {
     private final VendorStoreService vendorStoreService;
 
     @PostMapping("/upload-url")
-    public UploadUrlResponse generateUploadUrl(
+    public ProductImageUploadResponse generateUploadUrl(
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @Valid @RequestBody GenerateProductImageUploadRequest request
     ){
         Long storeId=vendorStoreService.requireActiveStoreId(principal.getUserId());
-        return imageManagement.generateUploadUrl(
+        return imageManagement.initiateUpload(
                 storeId,
                 request
         );

@@ -3,18 +3,25 @@ package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.GenerateProductImageUploadRequest;
 import com.majid.ecommerce.catalog.api.ProductImageManagement;
+import com.majid.ecommerce.catalog.api.ProductImageUploadResponse;
+import com.majid.ecommerce.catalog.dto.ProductImageUploadStatus;
+import com.majid.ecommerce.catalog.entity.ProductImageUpload;
+import com.majid.ecommerce.catalog.repository.ProductImageUploadRepository;
 import com.majid.ecommerce.common.storage.api.StorageService;
-import com.majid.ecommerce.common.storage.api.UploadUrlResponse;
+import com.majid.ecommerce.common.storage.api.PresignedUploadUrl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Map;
-import java.util.UUID;
+import java.time.OffsetDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class ProductImageUploadService implements ProductImageManagement {
     private final StorageService storageService;
+    private final ProductImageUploadRepository productImageUploadRepository;
+    private static final long UPLOAD_RECORD_EXPIRATION_HOURS = 24;
 
     private static final Map<String, String> EXTENSIONS = Map.of(
             "image/jpeg", "jpg",
@@ -23,7 +30,7 @@ public class ProductImageUploadService implements ProductImageManagement {
     );
 
     @Override
-    public UploadUrlResponse generateUploadUrl(Long storeId, GenerateProductImageUploadRequest request) {
+    public ProductImageUploadResponse initiateUpload(Long storeId, GenerateProductImageUploadRequest request) {
         String extension = EXTENSIONS.get(request.contentType());
 
         if (extension == null) {
@@ -35,8 +42,130 @@ public class ProductImageUploadService implements ProductImageManagement {
                 + UUID.randomUUID()
                 + "." + extension;
 
-        return storageService.generateUploadUrl(objectKey, request.contentType());
+        PresignedUploadUrl presignedUpload=storageService.createPresignedUploadUrl(
+                objectKey,request.contentType()
+        );
+        ProductImageUpload upload =new ProductImageUpload();
+        upload.setStoreId(storeId);
+        upload.setContentType(request.contentType());
+        upload.setObjectKey(objectKey);
+        upload.setOriginalName(request.fileName());
+        upload.setStatus(ProductImageUploadStatus.PENDING_UPLOAD);
+        upload.setExpiresAt(OffsetDateTime.now().plusHours(UPLOAD_RECORD_EXPIRATION_HOURS));
+
+        ProductImageUpload savedUpload=productImageUploadRepository.save(upload);
+
+        return new ProductImageUploadResponse(
+                savedUpload.getId(),
+                presignedUpload.objectKey(),
+                presignedUpload.uploadUrl(),
+                presignedUpload.expiresInSeconds()
+        );
 
     }
 
+    @Transactional
+    public List<ProductImageUpload> validateUploads(Long storeId, List<Long> uploadIds) {
+        if (uploadIds == null || uploadIds.isEmpty()) {
+            return List.of();
+        }
+
+        Set<Long> uniqueIds = new HashSet<>(uploadIds);
+        if (uniqueIds.size() != uploadIds.size()) {
+            throw new IllegalArgumentException(
+                    "Duplicate image upload IDs are not allowed"
+            );
+        }
+        List<ProductImageUpload> uploads = productImageUploadRepository.findAllByIdForUpdate(uniqueIds);
+
+        if (uploads.size() != uniqueIds.size()) {
+            throw new IllegalArgumentException(
+                    "One or more image uploads were not found"
+            );
+        }
+        OffsetDateTime now = OffsetDateTime.now();
+
+        for (ProductImageUpload upload : uploads) {
+            if (upload.getStatus() != ProductImageUploadStatus.UPLOADED) {
+                throw new IllegalArgumentException(
+                        "Image must be uploaded and confirmed before attaching"
+                );
+            }
+            if (!upload.getStoreId().equals(storeId)) {
+                throw new IllegalArgumentException("Image hasn't been uploaded or is already attached");
+            }
+            if (!upload.getExpiresAt().isAfter(now)) {
+                throw new IllegalArgumentException(
+                        "Image upload has expired"
+                );
+            }
+
+        }
+        return uploads;
+    }
+
+    @Transactional
+    public void confirmUpload(Long storeId,Long uploadId){
+        ProductImageUpload upload=productImageUploadRepository.findByIdForUpdate(uploadId)
+                .orElseThrow(()->new IllegalArgumentException("Image upload not found"));
+
+        if(!upload.getStoreId().equals(storeId)){
+            throw new IllegalArgumentException("You can not access this image");
+        }
+        if(upload.getStatus()!=ProductImageUploadStatus.PENDING_UPLOAD){
+            throw new IllegalArgumentException("Invalid image upload status");
+        }
+        if(!upload.getExpiresAt().isAfter(OffsetDateTime.now()))
+            throw new IllegalArgumentException("Image upload has expired");
+
+        var metadata=storageService.inspectObject(upload.getObjectKey());
+
+        if (!upload.getContentType().equalsIgnoreCase(metadata.contentType())) {
+            throw new IllegalArgumentException("Image content type mismatch");
+        }
+
+        validateImageSignature(metadata.fileHeader(), upload.getContentType());
+        upload.setContentType(metadata.contentType());
+        upload.setStatus(ProductImageUploadStatus.UPLOADED);
+
+    }
+
+    private void validateImageSignature(byte[] header, String contentType) {
+
+        boolean valid = switch (contentType) {
+            case "image/jpeg" ->
+                    header.length >= 3
+                            && (header[0] & 0xFF) == 0xFF
+                            && (header[1] & 0xFF) == 0xD8
+                            && (header[2] & 0xFF) == 0xFF;
+
+            case "image/png" ->
+                    header.length >= 8
+                            && (header[0] & 0xFF) == 0x89
+                            && header[1] == 0x50
+                            && header[2] == 0x4E
+                            && header[3] == 0x47
+                            && header[4] == 0x0D
+                            && header[5] == 0x0A
+                            && header[6] == 0x1A
+                            && header[7] == 0x0A;
+
+            case "image/webp" ->
+                    header.length >= 12
+                            && header[0] == 'R'
+                            && header[1] == 'I'
+                            && header[2] == 'F'
+                            && header[3] == 'F'
+                            && header[8] == 'W'
+                            && header[9] == 'E'
+                            && header[10] == 'B'
+                            && header[11] == 'P';
+
+            default -> false;
+        };
+
+        if (!valid) {
+            throw new IllegalArgumentException("Invalid image file signature");
+        }
+    }
 }

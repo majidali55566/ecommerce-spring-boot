@@ -1,15 +1,14 @@
 package com.majid.ecommerce.common.storage.service;
 
+import com.majid.ecommerce.common.storage.api.StoredObjectMetadata;
 import com.majid.ecommerce.common.storage.api.StorageService;
-import com.majid.ecommerce.common.storage.api.UploadUrlResponse;
+import com.majid.ecommerce.common.storage.api.PresignedUploadUrl;
 import com.majid.ecommerce.common.storage.config.StorageProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
-import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
-import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-import software.amazon.awssdk.services.s3.model.S3Exception;
+import software.amazon.awssdk.services.s3.model.*;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
@@ -26,7 +25,7 @@ public class S3StorageService implements StorageService {
 
 
     @Override
-    public UploadUrlResponse generateUploadUrl(
+    public PresignedUploadUrl createPresignedUploadUrl(
             String objectKey,
             String contentType
     ) {
@@ -45,7 +44,7 @@ public class S3StorageService implements StorageService {
         var presignedRequest =
                 s3Presigner.presignPutObject(presignRequest);
 
-        return new UploadUrlResponse(
+        return new PresignedUploadUrl(
                 objectKey,
                 presignedRequest.url().toString(),
                 UPLOAD_URL_EXPIRATION.toSeconds()
@@ -71,6 +70,44 @@ public class S3StorageService implements StorageService {
         }
     }
 
+    @Override
+    public StoredObjectMetadata inspectObject(String objectKey) {
+
+        var headResponse = s3Client.headObject(
+                HeadObjectRequest.builder()
+                        .bucket(storageProperties.bucket())
+                        .key(objectKey)
+                        .build()
+        );
+
+        long contentLength = headResponse.contentLength();
+
+        // Maximum image size: 5 MB
+        if (contentLength <= 0 || contentLength > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("Invalid image size");
+        }
+
+        GetObjectRequest getRequest = GetObjectRequest.builder()
+                .bucket(storageProperties.bucket())
+                .key(objectKey)
+                .range("bytes=0-11")
+                .build();
+
+        try (ResponseInputStream<GetObjectResponse> response =
+                     s3Client.getObject(getRequest)) {
+
+            byte[] header = response.readNBytes(12);
+
+            return new StoredObjectMetadata(
+                    contentLength,
+                    headResponse.contentType(),
+                    header
+            );
+
+        } catch (java.io.IOException exception) {
+            throw new RuntimeException("Unable to inspect uploaded image", exception);
+        }
+    }
     @Override
     public void deleteObject(String objectKey) {
         s3Client.deleteObject(DeleteObjectRequest.builder()

@@ -111,7 +111,7 @@ CREATE TABLE product_images
 (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     product_id    BIGINT NOT NULL REFERENCES products (id),
-    image_url     TEXT   NOT NULL,
+    object_key     TEXT   NOT NULL UNIQUE,
     display_order INT    NOT NULL DEFAULT 0
 );
 

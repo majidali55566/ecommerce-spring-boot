@@ -28,6 +28,7 @@ public record CreateProductRequest(
         String brand,
 
         @Valid
+        @NotEmpty
         @Size(max = 10, message = "Maximum 10 images allowed per product")
         List<ProductImageRequest> productImages,
 

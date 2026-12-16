@@ -2,12 +2,12 @@ package com.majid.ecommerce.common.storage.api;
 
 public interface StorageService {
 
-    UploadUrlResponse generateUploadUrl(
+    PresignedUploadUrl createPresignedUploadUrl(
             String objectKey,
             String contentType
     );
 
     boolean objectExists(String objectKey);
-
+    StoredObjectMetadata inspectObject(String objectKey);
     void deleteObject(String objectKey);
 }

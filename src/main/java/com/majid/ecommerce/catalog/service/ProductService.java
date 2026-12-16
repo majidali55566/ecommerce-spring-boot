@@ -59,7 +59,6 @@ public class ProductService {
                     throw new IllegalArgumentException("Duplicate image display order: " + img.displayOrder());
                 }
                 ProductImage newImage = new ProductImage();
-                newImage.setImageUrl(img.imageUrl().trim());
                 newImage.setDisplayOrder(img.displayOrder());
                 product.addImage(newImage);
             });
