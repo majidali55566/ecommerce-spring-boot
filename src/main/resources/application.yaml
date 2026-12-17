@@ -22,7 +22,7 @@ spring:
     port: 1025
 
   jwt:
-     accessTokenExpiration: 1800 #30min
+     accessTokenExpiration: 3600 #60min for testing
      refreshTokenExpiration: 604800 #7 days
      secret: ${JWT_SECRET}
   app:

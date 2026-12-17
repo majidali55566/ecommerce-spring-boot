@@ -3,7 +3,7 @@ package com.majid.ecommerce.catalog.api;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-public record GenerateProductImageUploadRequest(
+public record InitiateProductImageUploadRequest(
         @NotBlank
         String fileName,
         @NotBlank
