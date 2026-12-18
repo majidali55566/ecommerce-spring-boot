@@ -1,6 +1,6 @@
 package com.majid.ecommerce.catalog.api;
 
-import com.majid.ecommerce.catalog.dto.ProductImageRequest;
+import com.majid.ecommerce.catalog.dto.ProductImageCreateRequest;
 import com.majid.ecommerce.catalog.dto.ProductVariantRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -30,7 +30,7 @@ public record CreateProductRequest(
         @Valid
         @NotEmpty
         @Size(max = 10, message = "Maximum 10 images allowed per product")
-        List<ProductImageRequest> productImages,
+        List<ProductImageCreateRequest> productImages,
 
         @Valid
         @NotEmpty(message = "At least one product variant is required")

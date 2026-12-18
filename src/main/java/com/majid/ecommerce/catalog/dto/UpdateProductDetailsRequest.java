@@ -8,6 +8,6 @@ public record UpdateProductDetailsRequest(
         String productSlug,
         String description,
         String brand,
-        List<ProductImageRequest> productImages
+        List<ProductImageUpdateRequest> productImages
 ) {
 }

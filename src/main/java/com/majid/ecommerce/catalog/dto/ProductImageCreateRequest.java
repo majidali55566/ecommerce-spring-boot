@@ -2,7 +2,7 @@ package com.majid.ecommerce.catalog.dto;
 
 import jakarta.validation.constraints.*;
 
-public record ProductImageRequest(
+public record ProductImageCreateRequest(
         @NotNull(message = "uploadId is required")
         Long uploadId,
         @NotNull(message = "display order is required")

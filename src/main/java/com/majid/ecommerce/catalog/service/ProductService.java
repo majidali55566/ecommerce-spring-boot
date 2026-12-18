@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,7 +24,7 @@ public class ProductService {
     private final VariantRepository variantRepository;
     private final ProductRepository productRepository;
     private final ProductImageUploadService imageUploadService;
-    private final ProductImageRepository productImageRepository;
+    private final ProductImageUrlResolver imageUrlResolver;
     private final ProductImageUploadRepository productImageUploadRepository;
 
 
@@ -41,8 +38,8 @@ public class ProductService {
             throw new DuplicateResourceException("Slug with another product already exists.");
         }
 
-        List<ProductImageRequest> imageRequests = request.productImages() == null ? List.of() : request.productImages();
-        validateDisplayOrder(imageRequests);
+        List<ProductImageCreateRequest> imageRequests = request.productImages() == null ? List.of() : request.productImages();
+        validateDisplayOrder(imageRequests.stream().map(ProductImageCreateRequest::displayOrder).toList());
 
         List<ProductVariantRequest> variantRequests = request.productVariants() == null ? List.of() : request.productVariants();
 
@@ -59,7 +56,7 @@ public class ProductService {
 
         if (!imageRequests.isEmpty()) {
             List<Long> uploadIds = imageRequests.stream()
-                    .map(ProductImageRequest::uploadId).toList();
+                    .map(ProductImageCreateRequest::uploadId).toList();
 
             Map<Long, ProductImageUpload> uploadsById = imageUploadService.claimForProduct(storeId, uploadIds)
                     .stream()
@@ -88,29 +85,29 @@ public class ProductService {
             product.addVariant(newVariant);
         }
 
+
         var savedProduct = productRepository.save(product);
         return productMapper.toDto(savedProduct);
     }
 
 
     @Transactional
-    public void updateProductDetails(UpdateProductDetailsRequest request,
-                                     Long storeId, Long productId) {
+    public void updateProductDetails(UpdateProductDetailsRequest request, Long storeId, Long productId) {
 
         Product existingProduct = productRepository
                 .findByProductIdAndStoreId(productId, storeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
-        List<ProductImageRequest> imageRequests = request.productImages() == null ? List.of() : request.productImages();
+        List<ProductImageUpdateRequest> imageRequests = request.productImages() == null ? List.of() : request.productImages();
 
-        Product productToUpdate = existingProduct;
-        OffsetDateTime now = OffsetDateTime.now();
+        validateDisplayOrder(imageRequests.stream().map(ProductImageUpdateRequest::displayOrder).toList());
 
-        boolean isCategoryChanged = request.categoryId() != null && !request.categoryId().equals(existingProduct.getCategory().getCategoryId()) ;
+
+        boolean isCategoryChanged = request.categoryId() != null && !request.categoryId().equals(existingProduct.getCategory().getCategoryId());
         if (isCategoryChanged) {
             if (existingProduct.getStatus() == ProductStatus.DRAFT || existingProduct.getStatus() == ProductStatus.INACTIVE || existingProduct.getStatus() == ProductStatus.REJECTED) {
                 Category category = getValidCategory(request.categoryId());
-                productToUpdate.setCategory(category);
-            }else {
+                existingProduct.setCategory(category);
+            } else {
                 throw new IllegalStateException("Can not update category");
             }
         }
@@ -118,48 +115,90 @@ public class ProductService {
         if (isSlugChanged && existingProduct.getStatus() == ProductStatus.DRAFT) {
             String normalizedSlug = request.productSlug().trim().toLowerCase();
 
-            if (productRepository.existsByProductSlugAndStoreIdNot(normalizedSlug, storeId)) {
+            if (productRepository.isSlugTakenByOtherProduct(normalizedSlug, storeId, productId)) {
                 throw new DuplicateResourceException("Slug with another product already exists.");
             }
-            productToUpdate.setProductSlug(normalizedSlug);
+            existingProduct.setProductSlug(normalizedSlug);
         }
-        if (!imageRequests.isEmpty()) {
-            List<ProductImage> existingImages = productImageRepository.findByProduct_ProductId(productId);
-            List<Long> uploadIds = imageRequests.stream().map(ProductImageRequest::uploadId).toList();
 
-            List<ProductImageUpload> existingUploads = productImageUploadRepository.findExistingUploads(storeId, uploadIds);
-            if (!existingUploads.isEmpty()) {
-                existingUploads.forEach(u -> {
-                    if (u.getStatus() != ProductImageUploadStatus.UPLOADED) {
-                        throw new IllegalArgumentException(
-                                "Image must be uploaded and confirmed before attaching"
-                        );
-                    }
-                    if (!u.getExpiresAt().isAfter(now)) {
-                        throw new IllegalArgumentException(
-                                "Image upload has expired"
-                        );
-                    }
-
-                });
-               List<ProductImageUpload> newUploads= existingUploads.stream().filter(u->u.getStatus()==ProductImageUploadStatus.UPLOADED).toList();
-               List<ProductImageUpload> existingUploadsToDelete=
-            }
-            imageRequests.stream().filter(ir -> ir.)
-
-
+        if (request.productImages() != null) {
+            syncImages(existingProduct, storeId, request.productImages());
         }
-        //product.setProductImages(request.productImages());
+
+
 
 
     }
 
+    private void syncImages(Product product, Long storeId, List<ProductImageUpdateRequest> requests) {
+        validateDisplayOrder(requests.stream().map(ProductImageUpdateRequest::displayOrder).toList());
 
-    private void validateDisplayOrder(List<ProductImageRequest> images) {
+        for (ProductImageUpdateRequest r : requests) {
+            if (r.imageId() != null && r.uploadId() != null) {
+                throw new IllegalArgumentException("Provide either imageId or uploadId, not both");
+            }
+            if (r.imageId() == null && r.uploadId() == null) {
+                throw new IllegalArgumentException("Each image needs an imageId or an uploadId");
+            }
+        }
+
+        Map<Long, ProductImage> existingById = product.getProductImages().stream()
+                .collect(Collectors.toMap(ProductImage::getImageId, i -> i));
+
+        Set<Long> keptIds = requests.stream()
+                .map(ProductImageUpdateRequest::imageId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        for (Long id : keptIds) {
+            if (!existingById.containsKey(id)) {
+                throw new IllegalArgumentException("Image " + id + " does not belong to this product");
+            }
+        }
+
+        product.getProductImages().removeIf(img -> !keptIds.contains(img.getImageId()));
+
+        for (ProductImageUpdateRequest r : requests) {
+            if (r.imageId() != null) {
+                existingById.get(r.imageId()).setDisplayOrder(r.displayOrder());
+            }
+        }
+
+        List<ProductImageUpdateRequest> newImages = requests.stream()
+                .filter(r -> r.imageId() == null)
+                .toList();
+        attachNewImages(product, storeId, newImages.stream()
+                .map(r -> new ProductImageCreateRequest(r.uploadId(), r.displayOrder()))
+                .toList());
+    }
+
+
+
+
+
+    private void attachNewImages(Product product, Long storeId, List<ProductImageCreateRequest> requests) {
+        if (requests.isEmpty()) return;
+        List<Long> uploadIds = requests.stream().map(ProductImageCreateRequest::uploadId).toList();
+        Map<Long, ProductImageUpload> uploadsById = imageUploadService.claimForProduct(storeId, uploadIds)
+                .stream()
+                .collect(Collectors.toMap(ProductImageUpload::getId, u -> u));
+
+        for (ProductImageCreateRequest r : requests) {
+            ProductImage image = new ProductImage();
+            image.setObjectKey(uploadsById.get(r.uploadId()).getObjectKey());
+            image.setDisplayOrder(r.displayOrder());
+            product.addImage(image);
+        }
+    }
+
+    private void validateDisplayOrder(List<Integer> displayOrders) {
         Set<Integer> seen = new HashSet<>();
-        for (ProductImageRequest image : images) {
-            if (!seen.add(image.displayOrder())) {
-                throw new IllegalArgumentException("Duplicate image display order: " + image.displayOrder());
+        for (Integer order : displayOrders) {
+            if (order == null) {
+                throw new IllegalArgumentException("Image display order cannot be null");
+            }
+            if (!seen.add(order)) {
+                throw new IllegalArgumentException("Duplicate image display order: " + order);
             }
         }
     }
@@ -193,4 +232,7 @@ public class ProductService {
         }
         return category;
     }
+
 }
+
+
