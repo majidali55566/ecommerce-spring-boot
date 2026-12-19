@@ -35,6 +35,8 @@ spring:
       s3:
         bucket: ${AWS_S3_BUCKET}
         region: ${AWS_S3_REGION}
+        max-image-size-bytes: 5242880
+        upload-expiration-seconds: 600
 
   jackson:
       time-zone: Asia/Karachi

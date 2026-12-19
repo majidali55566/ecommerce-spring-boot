@@ -6,6 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("spring.app.storage.s3")
 public record StorageProperties(
         String bucket,
-        String region
+        String region,
+        long maxImageSizeBytes,
+        long uploadExpirationSeconds
 ) {
 }

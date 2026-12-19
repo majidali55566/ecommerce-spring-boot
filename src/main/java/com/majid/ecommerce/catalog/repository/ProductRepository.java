@@ -16,7 +16,7 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
 
     @Query("""
         select count(p) > 0 from Product p
-        where p.productSlug = : slug and p.storeId = : storeId and p.productId <> : productId
+        where p.productSlug = :slug and p.storeId = :storeId and p.productId <> :productId
 """
     )
     boolean isSlugTakenByOtherProduct(

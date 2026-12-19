@@ -7,6 +7,7 @@ import com.majid.ecommerce.catalog.api.ProductImageUploadResponse;
 import com.majid.ecommerce.catalog.dto.ProductImageUploadStatus;
 import com.majid.ecommerce.catalog.entity.ProductImageUpload;
 import com.majid.ecommerce.catalog.repository.ProductImageUploadRepository;
+import com.majid.ecommerce.common.storage.api.PresignedPostUpload;
 import com.majid.ecommerce.common.storage.api.StorageService;
 import com.majid.ecommerce.common.storage.api.PresignedUploadUrl;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +43,7 @@ public class ProductImageUploadService implements ProductImageManagement {
                 + UUID.randomUUID()
                 + "." + extension;
 
-        PresignedUploadUrl presignedUpload = storageService.createPresignedUploadUrl(
+        PresignedPostUpload presignedUpload = storageService.createPresignedPost(
                 objectKey, request.contentType()
         );
         ProductImageUpload upload = new ProductImageUpload();
@@ -59,6 +60,7 @@ public class ProductImageUploadService implements ProductImageManagement {
                 savedUpload.getId(),
                 presignedUpload.objectKey(),
                 presignedUpload.uploadUrl(),
+                presignedUpload.fields(),
                 presignedUpload.expiresInSeconds()
         );
 
@@ -135,8 +137,10 @@ public class ProductImageUploadService implements ProductImageManagement {
         }
 
         validateImageSignature(metadata.fileHeader(), upload.getContentType());
-        var update = productImageUploadRepository.markUploaded(uploadId, storeId, metadata.contentLength(), OffsetDateTime.now());
-        if (update != 1) {
+
+        int updated = productImageUploadRepository.markUploaded(
+                uploadId, storeId, metadata.contentLength(), OffsetDateTime.now());
+        if (updated != 1) {
             throw new IllegalArgumentException("Image upload is no longer pending");
         }
 

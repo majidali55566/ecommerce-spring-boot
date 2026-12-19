@@ -2,6 +2,7 @@ package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.CreateProductRequest;
 import com.majid.ecommerce.catalog.api.CreateProductResponse;
+import com.majid.ecommerce.catalog.api.UpdateProductDetailsResponse;
 import com.majid.ecommerce.catalog.dto.*;
 import com.majid.ecommerce.catalog.entity.*;
 import com.majid.ecommerce.catalog.mapper.ProductMapper;
@@ -92,7 +93,7 @@ public class ProductService {
 
 
     @Transactional
-    public void updateProductDetails(UpdateProductDetailsRequest request, Long storeId, Long productId) {
+    public UpdateProductDetailsResponse updateProductDetails(UpdateProductDetailsRequest request, Long storeId, Long productId) {
 
         Product existingProduct = productRepository
                 .findByProductIdAndStoreId(productId, storeId)
@@ -120,15 +121,25 @@ public class ProductService {
             }
             existingProduct.setProductSlug(normalizedSlug);
         }
+        if(request.productName()!=null){
+            existingProduct.setProductName(request.productName());
+        }
+        if(request.description()!=null){
+            existingProduct.setDescription(request.description());
+        }
+        if(request.brand()!=null){
+            existingProduct.setBrand(request.brand());
+        }
 
         if (request.productImages() != null) {
             syncImages(existingProduct, storeId, request.productImages());
         }
-
-
-
+        Product savedProduct = productRepository.saveAndFlush(existingProduct);
+        return productMapper.toUpdateDto(savedProduct);
 
     }
+
+
 
     private void syncImages(Product product, Long storeId, List<ProductImageUpdateRequest> requests) {
         validateDisplayOrder(requests.stream().map(ProductImageUpdateRequest::displayOrder).toList());

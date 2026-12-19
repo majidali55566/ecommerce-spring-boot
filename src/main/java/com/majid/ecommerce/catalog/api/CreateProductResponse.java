@@ -15,6 +15,5 @@ public record CreateProductResponse(
         String brand,
         List<ProductImageResponse> productImages,
         List<ProductVariantResponse> productVariants
-
         ) {
 }

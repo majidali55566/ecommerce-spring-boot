@@ -1,5 +1,6 @@
 package com.majid.ecommerce.common.storage.service;
 
+import com.majid.ecommerce.common.storage.api.PresignedPostUpload;
 import com.majid.ecommerce.common.storage.api.StoredObjectMetadata;
 import com.majid.ecommerce.common.storage.api.StorageService;
 import com.majid.ecommerce.common.storage.api.PresignedUploadUrl;
@@ -19,9 +20,11 @@ import java.time.Duration;
 public class S3StorageService implements StorageService {
 
     private final static Duration UPLOAD_URL_EXPIRATION = Duration.ofMinutes(10);
+    private static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
     private final StorageProperties storageProperties;
+    private final S3PostPolicySigner s3PostPolicySigner;
 
 
     @Override
@@ -33,6 +36,7 @@ public class S3StorageService implements StorageService {
                 .bucket(storageProperties.bucket())
                 .key(objectKey)
                 .contentType(contentType)
+                .ifNoneMatch("*")
                 .build();
 
         PutObjectPresignRequest presignRequest =
@@ -72,42 +76,38 @@ public class S3StorageService implements StorageService {
 
     @Override
     public StoredObjectMetadata inspectObject(String objectKey) {
-
-        var headResponse = s3Client.headObject(
-                HeadObjectRequest.builder()
-                        .bucket(storageProperties.bucket())
-                        .key(objectKey)
-                        .build()
-        );
-
-        long contentLength = headResponse.contentLength();
-
-        // Maximum image size: 5 MB
-        if (contentLength <= 0 || contentLength > 5 * 1024 * 1024) {
-            throw new IllegalArgumentException("Invalid image size");
-        }
-
         GetObjectRequest getRequest = GetObjectRequest.builder()
                 .bucket(storageProperties.bucket())
                 .key(objectKey)
                 .range("bytes=0-11")
                 .build();
 
-        try (ResponseInputStream<GetObjectResponse> response =
-                     s3Client.getObject(getRequest)) {
+        try (ResponseInputStream<GetObjectResponse> response = s3Client.getObject(getRequest)) {
+            GetObjectResponse meta = response.response();
+
+            long totalSize = parseTotalSize(meta.contentRange());
+            if (totalSize <= 0 || totalSize > MAX_IMAGE_BYTES) {
+                response.abort();
+                deleteObject(objectKey);
+                throw new IllegalArgumentException("Invalid image size");
+            }
 
             byte[] header = response.readNBytes(12);
 
-            return new StoredObjectMetadata(
-                    contentLength,
-                    headResponse.contentType(),
-                    header
-            );
-
+            return new StoredObjectMetadata(totalSize, meta.contentType(), header);
         } catch (java.io.IOException exception) {
             throw new RuntimeException("Unable to inspect uploaded image", exception);
         }
     }
+
+    private long parseTotalSize(String contentRange) {
+        if (contentRange == null) {
+            throw new IllegalArgumentException("Missing Content-Range");
+        }
+        int slash = contentRange.lastIndexOf('/');
+        return Long.parseLong(contentRange.substring(slash + 1));
+    }
+
     @Override
     public void deleteObject(String objectKey) {
         s3Client.deleteObject(DeleteObjectRequest.builder()
@@ -115,4 +115,11 @@ public class S3StorageService implements StorageService {
                 .key(objectKey)
                 .build());
     }
+
+    @Override
+    public PresignedPostUpload createPresignedPost(String objectKey, String contentType) {
+        return s3PostPolicySigner.createPresignedPost(objectKey,contentType);
+    }
+
+
 }
