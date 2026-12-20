@@ -1,12 +1,11 @@
 package com.majid.ecommerce.catalog.service;
 
-import com.majid.ecommerce.catalog.api.CreateProductRequest;
-import com.majid.ecommerce.catalog.api.CreateProductResponse;
-import com.majid.ecommerce.catalog.api.ProductManagement;
-import com.majid.ecommerce.catalog.api.UpdateProductDetailsResponse;
+import com.majid.ecommerce.catalog.api.*;
 import com.majid.ecommerce.catalog.dto.UpdateProductDetailsRequest;
+import com.majid.ecommerce.catalog.entity.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
 
 @RequiredArgsConstructor
 @Service
@@ -21,4 +20,11 @@ public class CatalogProductManagement implements ProductManagement {
     public UpdateProductDetailsResponse updateProductDetails(UpdateProductDetailsRequest request, Long storeId, Long productId) {
         return productService.updateProductDetails(request,storeId,productId);
     }
+
+    @Override
+    public ProductDetailsResponse getProductDetails(Long productId, Long storeId) {
+        return productService.getProduct(productId,storeId);
+    }
+
+
 }

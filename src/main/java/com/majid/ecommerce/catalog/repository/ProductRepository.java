@@ -1,6 +1,7 @@
 package com.majid.ecommerce.catalog.repository;
 
 import com.majid.ecommerce.catalog.entity.Product;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,4 +24,28 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
             @Param("slug") String slug,
             @Param("storeId") Long storeId,
             @Param("productId") Long productId
-    );}
+    );
+    @EntityGraph(attributePaths = {"category","productImages"})
+    @Query("""
+          SELECT p FROM Product p WHERE p.storeId= :storeId AND p.id= :productId
+          """)
+    Optional<Product> findWithImagesAndCategory(
+            @Param("productId")Long productId
+            ,@Param("storeId")Long storeId);
+    @EntityGraph(attributePaths = {"productVariants"})
+    @Query("""
+          SELECT p FROM Product p WHERE p.storeId= :storeId AND p.id= :productId
+          """)
+    Optional<Product> findWithVariants(
+            @Param("productId")Long productId
+            ,@Param("storeId")Long storeId);
+
+
+}
+
+
+
+
+
+
+

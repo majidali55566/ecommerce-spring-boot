@@ -9,10 +9,11 @@ import com.majid.ecommerce.catalog.entity.ProductImageUpload;
 import com.majid.ecommerce.catalog.repository.ProductImageUploadRepository;
 import com.majid.ecommerce.common.storage.api.PresignedPostUpload;
 import com.majid.ecommerce.common.storage.api.StorageService;
-import com.majid.ecommerce.common.storage.api.PresignedUploadUrl;
+import com.majid.ecommerce.common.storage.api.StoredObjectMetadata;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.time.OffsetDateTime;
 import java.util.*;
@@ -130,7 +131,16 @@ public class ProductImageUploadService implements ProductImageManagement {
         if (!upload.getExpiresAt().isAfter(OffsetDateTime.now()))
             throw new IllegalArgumentException("Image upload has expired");
 
-        var metadata = storageService.inspectObject(upload.getObjectKey());
+        StoredObjectMetadata metadata;
+        try {
+            metadata = storageService.inspectObject(upload.getObjectKey());
+        }catch (S3Exception ex){
+            if (ex.statusCode() == 404) {
+                throw new IllegalArgumentException("Image hasn't been uploaded");
+            }
+            throw ex;
+        }
+
 
         if (!upload.getContentType().equalsIgnoreCase(metadata.contentType())) {
             throw new IllegalArgumentException("Image content type mismatch");

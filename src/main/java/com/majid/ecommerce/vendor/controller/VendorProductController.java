@@ -1,17 +1,13 @@
 package com.majid.ecommerce.vendor.controller;
 
 
-import com.majid.ecommerce.catalog.api.CreateProductRequest;
-import com.majid.ecommerce.catalog.api.CreateProductResponse;
-import com.majid.ecommerce.catalog.api.ProductManagement;
-import com.majid.ecommerce.catalog.api.UpdateProductDetailsResponse;
+import com.majid.ecommerce.catalog.api.*;
 import com.majid.ecommerce.catalog.dto.UpdateProductDetailsRequest;
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import com.majid.ecommerce.vendor.service.VendorStoreService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,6 +32,14 @@ public class VendorProductController {
         return ResponseEntity.ok().body(response);
     }
 
+    @GetMapping
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<Void> getAllProducts(
+
+    ){
+
+    }
+
     @PutMapping("/{productId}")
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<UpdateProductDetailsResponse> updateProductDetails(
@@ -47,4 +51,16 @@ public class VendorProductController {
        UpdateProductDetailsResponse response= productManagement.updateProductDetails(request,activeStoreId,productId);
        return ResponseEntity.ok(response);
     }
+
+    @GetMapping("/{productId}")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ProductDetailsResponse> getVendorProductById(@AuthenticationPrincipal CustomUserPrincipal principal,
+                                                                       @PathVariable("productId")Long productId){
+        Long activeStoreId= vendorStoreService.requireActiveStoreId(principal.getUserId());
+       var productDetailsResponse= productManagement.getProductDetails(productId,activeStoreId);
+       log.info("product {}",productDetailsResponse);
+       return ResponseEntity.ok().body(productDetailsResponse);
+    }
+
+
 }

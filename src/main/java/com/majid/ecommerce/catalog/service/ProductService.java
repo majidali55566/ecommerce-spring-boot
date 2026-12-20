@@ -2,6 +2,7 @@ package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.CreateProductRequest;
 import com.majid.ecommerce.catalog.api.CreateProductResponse;
+import com.majid.ecommerce.catalog.api.ProductDetailsResponse;
 import com.majid.ecommerce.catalog.api.UpdateProductDetailsResponse;
 import com.majid.ecommerce.catalog.dto.*;
 import com.majid.ecommerce.catalog.entity.*;
@@ -25,8 +26,6 @@ public class ProductService {
     private final VariantRepository variantRepository;
     private final ProductRepository productRepository;
     private final ProductImageUploadService imageUploadService;
-    private final ProductImageUrlResolver imageUrlResolver;
-    private final ProductImageUploadRepository productImageUploadRepository;
 
 
     @Transactional
@@ -137,6 +136,14 @@ public class ProductService {
         Product savedProduct = productRepository.saveAndFlush(existingProduct);
         return productMapper.toUpdateDto(savedProduct);
 
+    }
+
+    @Transactional(readOnly = true)
+    public ProductDetailsResponse getProduct(Long productId, Long storeId){
+        Product product=productRepository.findWithImagesAndCategory(productId,storeId)
+                .orElseThrow(()->new ResourceNotFoundException("Product not found"));
+        productRepository.findWithVariants(productId,storeId);
+        return productMapper.toProductDetailsDto(product);
     }
 
 

@@ -37,7 +37,10 @@ spring:
         region: ${AWS_S3_REGION}
         max-image-size-bytes: 5242880
         upload-expiration-seconds: 600
-
+    cleanup:
+      product-images:
+        cron: "0 0 4 * * *"
+        test: "0 * * * * *"
   jackson:
       time-zone: Asia/Karachi
       serialization:
