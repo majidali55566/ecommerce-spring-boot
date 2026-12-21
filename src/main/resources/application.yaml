@@ -45,3 +45,17 @@ spring:
       time-zone: Asia/Karachi
       serialization:
       write-dates-as-timestamps: false
+
+logging:
+  level:
+    com.zaxxer.hikari: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+  endpoint:
+    health:
+      show-details: always

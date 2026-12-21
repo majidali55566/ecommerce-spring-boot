@@ -8,10 +8,15 @@ import com.majid.ecommerce.vendor.service.VendorStoreService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 @Slf4j
@@ -34,10 +39,18 @@ public class VendorProductController {
 
     @GetMapping
     @PreAuthorize("hasRole('VENDOR')")
-    public ResponseEntity<Void> getAllProducts(
+    public ResponseEntity< List<VendorProductSummaryDto>> getAllProducts(
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @PageableDefault(
+                    size = 20,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            )Pageable pageable
+            ){
+        Long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        List<VendorProductSummaryDto> products=productManagement.getVendorProducts(activeStoreId,pageable);
 
-    ){
-
+        return ResponseEntity.ok().body(products);
     }
 
     @PutMapping("/{productId}")

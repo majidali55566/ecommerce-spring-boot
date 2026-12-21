@@ -1,9 +1,6 @@
 package com.majid.ecommerce.catalog.service;
 
-import com.majid.ecommerce.catalog.api.CreateProductRequest;
-import com.majid.ecommerce.catalog.api.CreateProductResponse;
-import com.majid.ecommerce.catalog.api.ProductDetailsResponse;
-import com.majid.ecommerce.catalog.api.UpdateProductDetailsResponse;
+import com.majid.ecommerce.catalog.api.*;
 import com.majid.ecommerce.catalog.dto.*;
 import com.majid.ecommerce.catalog.entity.*;
 import com.majid.ecommerce.catalog.mapper.ProductMapper;
@@ -11,6 +8,7 @@ import com.majid.ecommerce.catalog.repository.*;
 import com.majid.ecommerce.common.exceptions.DuplicateResourceException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -144,6 +142,14 @@ public class ProductService {
                 .orElseThrow(()->new ResourceNotFoundException("Product not found"));
         productRepository.findWithVariants(productId,storeId);
         return productMapper.toProductDetailsDto(product);
+    }
+
+    @Transactional
+    public List<VendorProductSummaryDto> getVendorProducts(Long storeId, Pageable pageable) {
+        List<VendorProductSummaryDto> products = productRepository
+                .findVendorProducts(storeId,pageable).stream()
+                .map(productMapper::toVendorProductSummaryDto).toList();
+        return products;
     }
 
 

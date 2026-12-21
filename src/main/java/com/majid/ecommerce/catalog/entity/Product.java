@@ -17,8 +17,6 @@ import java.util.List;
         name = "uk_products_store_slug",
         columnNames = {"store_id","slug"}
 ))
-
-
 public class Product extends BaseAuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

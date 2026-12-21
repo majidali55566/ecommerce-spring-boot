@@ -29,6 +29,16 @@ public abstract class ProductMapper {
 
         public abstract ProductDetailsResponse toProductDetailsDto(Product product);
 
-        public abstract VendorProductSummaryDto to
+        @Mapping(target = "categoryName" ,source = "category.categoryName")
+        @Mapping(target = "imageThumbnail",expression = "java(resolveThumbnail(product))")
+        public abstract VendorProductSummaryDto toVendorProductSummaryDto(Product product);
+
+        protected String resolveThumbnail(Product product){
+                if(product==null || product.getProductImages()==null || product.getProductImages().isEmpty())
+                        return null;
+                String objectKey=product.getProductImages().get(0).getObjectKey();
+                return objectKey !=null ? imageUrlResolver.resolve(objectKey) : null;
+
+        }
 
 }

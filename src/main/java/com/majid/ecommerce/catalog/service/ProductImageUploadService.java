@@ -12,6 +12,7 @@ import com.majid.ecommerce.common.storage.api.StorageService;
 import com.majid.ecommerce.common.storage.api.StoredObjectMetadata;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
@@ -114,7 +115,7 @@ public class ProductImageUploadService implements ProductImageManagement {
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void confirmUpload(Long storeId, Long uploadId) {
         ProductImageUpload upload = productImageUploadRepository.findById(uploadId)
                 .orElseThrow(() -> new IllegalArgumentException("Image upload not found"));
