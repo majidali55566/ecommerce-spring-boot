@@ -2,7 +2,6 @@ package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.*;
 import com.majid.ecommerce.catalog.dto.UpdateProductDetailsRequest;
-import com.majid.ecommerce.catalog.entity.Product;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,8 +30,8 @@ public class CatalogProductManagement implements ProductManagement {
     }
 
     @Override
-    public List<VendorProductSummaryDto> getVendorProducts(Long storeId, Pageable pageable) {
-        return productService.getVendorProducts(storeId,pageable);
+    public List<VendorProductSummaryDto> getVendorProducts(Long storeId,long page,long size) {
+        return productService.listVendorProducts(storeId,page,size);
     }
 
 }

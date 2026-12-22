@@ -44,11 +44,11 @@ public class VendorProductController {
             @PageableDefault(
                     size = 20,
                     sort = "createdAt",
-                    direction = Sort.Direction.DESC
+                    direction = Sort.Direction.ASC
             )Pageable pageable
             ){
         Long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
-        List<VendorProductSummaryDto> products=productManagement.getVendorProducts(activeStoreId,pageable);
+        List<VendorProductSummaryDto> products=productManagement.getVendorProducts(activeStoreId,pageable.getPageNumber(), pageable.getPageSize());
 
         return ResponseEntity.ok().body(products);
     }

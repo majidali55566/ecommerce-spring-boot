@@ -1,5 +1,6 @@
 package com.majid.ecommerce.catalog.repository;
 
+import com.majid.ecommerce.catalog.api.VendorProductSummaryDto;
 import com.majid.ecommerce.catalog.entity.Product;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -42,10 +43,39 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
             @Param("productId")Long productId,
             @Param("storeId")Long storeId);
 
+    @Query(value = """
+        SELECT p.id FROM products p
+        WHERE p.store_id = :storeId
+        ORDER BY p.created_at, p.id
+        LIMIT :limit OFFSET :offset
+        """, nativeQuery = true)
+    List<Long> findPageIds(@Param("storeId") Long storeId,
+                           @Param("limit") long limit,
+                           @Param("offset") long offset);
 
-    @EntityGraph(attributePaths = {"category", "productImages"})
-    @Query("SELECT p FROM Product p WHERE p.storeId = :storeId")
-    List<Product> findVendorProducts(@Param("storeId")Long storeId, Pageable pageable);
+
+
+
+    @Query(value = """
+        SELECT p.id           AS "productId",
+               p.name         AS "productName",
+               p.slug         AS "productSlug",
+               p.status       AS "status",
+               p.created_at   AS "createdAt",
+               c.name         AS "categoryName",
+               img.object_key AS "coverImageKey"
+        FROM products p
+        JOIN categories c ON c.id = p.category_id
+        LEFT JOIN LATERAL (
+            SELECT pi.object_key
+            FROM product_images pi
+            WHERE pi.product_id = p.id
+            ORDER BY pi.display_order, pi.id
+            LIMIT 1
+        ) img ON true
+        WHERE p.id IN (:ids)
+        """, nativeQuery = true)
+    List<VendorProductSummaryDto> findSummaries(@Param("ids") List<Long> ids);
 
 }
 

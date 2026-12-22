@@ -8,12 +8,11 @@ import com.majid.ecommerce.catalog.repository.*;
 import com.majid.ecommerce.common.exceptions.DuplicateResourceException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.OffsetDateTime;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,6 +23,7 @@ public class ProductService {
     private final VariantRepository variantRepository;
     private final ProductRepository productRepository;
     private final ProductImageUploadService imageUploadService;
+    private final ProductImageUrlResolver imageUrlResolver;
 
 
     @Transactional
@@ -145,11 +145,29 @@ public class ProductService {
     }
 
     @Transactional
-    public List<VendorProductSummaryDto> getVendorProducts(Long storeId, Pageable pageable) {
-        List<VendorProductSummaryDto> products = productRepository
-                .findVendorProducts(storeId,pageable).stream()
-                .map(productMapper::toVendorProductSummaryDto).toList();
-        return products;
+    public List<VendorProductSummaryDto> listVendorProducts(Long storeId,long page,long size) {
+        List<Long> ids=productRepository.findPageIds(storeId,size,page * size);
+        if(ids.isEmpty()){
+            return List.of();
+        }
+        Map<Long,VendorProductSummaryDto> byIds=productRepository.findSummaries(ids)
+                .stream()
+                .collect(Collectors.toMap(VendorProductSummaryDto::productId, Function.identity()));
+
+       return ids.stream()
+               .map(byIds::get)
+               .filter(Objects::nonNull)
+               .map(r->new VendorProductSummaryDto(
+                       r.productId(),
+                       r.productName(),
+                       r.productSlug(),
+                       r.status(),
+                       r.createdAt(),
+                       r.categoryName(),
+                       imageUrlResolver.resolve(r.coverImageKey())
+               ))
+                .toList();
+
     }
 
 

@@ -11,6 +11,6 @@ public record VendorProductSummaryDto(
         ProductStatus status,
         OffsetDateTime createdAt,
         String categoryName,
-        String imageThumbnail
+        String coverImageKey
 ) {
 }

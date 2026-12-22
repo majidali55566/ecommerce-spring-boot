@@ -11,6 +11,9 @@ public class ProductImageUrlResolver {
         this.cdnBaseUrl = cdnBaseUrl.endsWith("/") ? cdnBaseUrl.substring(0, cdnBaseUrl.length() - 1) : cdnBaseUrl;
     }
     public String resolve(String objectKey) {
+        if(objectKey==null || objectKey.isBlank()){
+            return  null;
+        }
         return cdnBaseUrl + "/" + objectKey;
     }
 }
