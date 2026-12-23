@@ -1,15 +1,16 @@
 package com.majid.ecommerce.catalog.api;
 
-import com.majid.ecommerce.catalog.dto.ProductStatus;
 
-import java.time.OffsetDateTime;
+
+import java.time.Instant;
+
 
 public record VendorProductSummaryDto(
         Long productId,
         String productName,
         String productSlug,
-        ProductStatus status,
-        OffsetDateTime createdAt,
+        String status,
+        Instant createdAt,
         String categoryName,
         String coverImageKey
 ) {

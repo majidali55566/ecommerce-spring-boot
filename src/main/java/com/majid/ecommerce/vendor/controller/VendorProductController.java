@@ -2,7 +2,6 @@ package com.majid.ecommerce.vendor.controller;
 
 
 import com.majid.ecommerce.catalog.api.*;
-import com.majid.ecommerce.catalog.dto.UpdateProductDetailsRequest;
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import com.majid.ecommerce.vendor.service.VendorStoreService;
 import jakarta.validation.Valid;
@@ -47,16 +46,17 @@ public class VendorProductController {
                     direction = Sort.Direction.ASC
             )Pageable pageable
             ){
+
+
         Long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
         List<VendorProductSummaryDto> products=productManagement.getVendorProducts(activeStoreId,pageable.getPageNumber(), pageable.getPageSize());
-
         return ResponseEntity.ok().body(products);
     }
 
     @PutMapping("/{productId}")
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<UpdateProductDetailsResponse> updateProductDetails(
-            @Valid @RequestBody UpdateProductDetailsRequest request,
+            @Valid @RequestBody UpdateProductDetailsResponse.UpdateProductDetailsRequest request,
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @PathVariable("productId")Long productId
             ){
@@ -73,6 +73,19 @@ public class VendorProductController {
        var productDetailsResponse= productManagement.getProductDetails(productId,activeStoreId);
        log.info("product {}",productDetailsResponse);
        return ResponseEntity.ok().body(productDetailsResponse);
+    }
+
+    @PatchMapping("/{productId}/variants/{variantId}")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<Void> updateProductVariant(
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @RequestBody UpdateProductVariantRequest request,
+            @PathVariable("productId") Long productId,
+            @PathVariable("variantId") Long variantId
+    ){
+        long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        productManagement.updateProductVariant(request,activeStoreId,productId,variantId);
+        return ResponseEntity.ok().build();
     }
 
 

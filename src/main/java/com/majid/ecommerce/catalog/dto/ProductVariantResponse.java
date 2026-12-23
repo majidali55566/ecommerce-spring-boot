@@ -9,7 +9,7 @@ public record ProductVariantResponse(
         String sku,
         BigDecimal price,
         BigDecimal compareAtPrice,
-        Map<String,Object> attributes,
+        Map<String,String> attributes,
         VariantStatus status,
         OffsetDateTime createdAt
 ) {

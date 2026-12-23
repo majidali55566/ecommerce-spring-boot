@@ -2,7 +2,6 @@ package com.majid.ecommerce.catalog.repository;
 
 import com.majid.ecommerce.catalog.api.VendorProductSummaryDto;
 import com.majid.ecommerce.catalog.entity.Product;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -76,6 +75,8 @@ public interface ProductRepository extends JpaRepository<Product,Long> {
         WHERE p.id IN (:ids)
         """, nativeQuery = true)
     List<VendorProductSummaryDto> findSummaries(@Param("ids") List<Long> ids);
+
+
 
 }
 

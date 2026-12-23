@@ -8,13 +8,15 @@ import com.majid.ecommerce.catalog.repository.*;
 import com.majid.ecommerce.common.exceptions.DuplicateResourceException;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProductService {
@@ -71,15 +73,15 @@ public class ProductService {
         }
 
 
-        for (ProductVariantRequest v : variantRequests) {
+        for (ProductVariantRequest variant : variantRequests) {
             var newVariant = new ProductVariant();
             newVariant.setStoreId(storeId);
             newVariant.setProduct(product);
-            newVariant.setSku(normalizeSku(v.sku()));
-            newVariant.setPrice(v.price());
-            newVariant.setCompareAtPrice(v.compareAtPrice());
+            newVariant.setSku(normalizeSku(variant.sku()));
+            newVariant.setPrice(variant.price());
+            newVariant.setCompareAtPrice(variant.compareAtPrice());
             newVariant.setStatus(VariantStatus.ACTIVE);
-            newVariant.setAttributes(v.attributes());
+            newVariant.setAttributes(normalizeAttributes(variant.attributes()));
             product.addVariant(newVariant);
         }
 
@@ -90,7 +92,7 @@ public class ProductService {
 
 
     @Transactional
-    public UpdateProductDetailsResponse updateProductDetails(UpdateProductDetailsRequest request, Long storeId, Long productId) {
+    public UpdateProductDetailsResponse updateProductDetails(UpdateProductDetailsResponse.UpdateProductDetailsRequest request, Long storeId, Long productId) {
 
         Product existingProduct = productRepository
                 .findByProductIdAndStoreId(productId, storeId)
@@ -150,25 +152,70 @@ public class ProductService {
         if(ids.isEmpty()){
             return List.of();
         }
+        List<VendorProductSummaryDto> testing=productRepository.findSummaries(ids);
+        testing.forEach(System.out::println);
         Map<Long,VendorProductSummaryDto> byIds=productRepository.findSummaries(ids)
                 .stream()
-                .collect(Collectors.toMap(VendorProductSummaryDto::productId, Function.identity()));
+                .collect(Collectors.toMap(VendorProductSummaryDto::productId,
+                        u-> new VendorProductSummaryDto(
+                                u.productId(),
+                                u.productName(),
+                                u.productSlug(),
+                                u.status(),
+                                u.createdAt(),
+                                u.categoryName(),
+                                imageUrlResolver.resolve(u.coverImageKey()))
+                ));
+
 
        return ids.stream()
                .map(byIds::get)
                .filter(Objects::nonNull)
-               .map(r->new VendorProductSummaryDto(
-                       r.productId(),
-                       r.productName(),
-                       r.productSlug(),
-                       r.status(),
-                       r.createdAt(),
-                       r.categoryName(),
-                       imageUrlResolver.resolve(r.coverImageKey())
-               ))
                 .toList();
+    }
+
+    @Transactional
+    public void updateProductVariant(UpdateProductVariantRequest request,Long storeId,Long productId, Long variantId) {
+       Product product= productRepository.findByProductIdAndStoreId(productId,storeId).orElseThrow(()->
+                new ResourceNotFoundException("Product not found"));
+
+       ProductVariant variant= variantRepository.findByVariantIdAndProduct_ProductId(variantId,productId)
+                .orElseThrow(()->
+                    new ResourceNotFoundException("variant not found"));
+
+       if(request.sku()!=null && !request.sku().isEmpty()){
+           variantRepository.e
+           //update sku
+       }
+        if (request.price() != null && request.compareAtPrice() == null) {
+            BigDecimal compareAt = variant.getCompareAtPrice();
+            if (compareAt != null && compareAt.compareTo(request.price()) < 0) {
+                throw new IllegalArgumentException("Price can't be greater than compareAt price");
+            }
+            variant.setPrice(request.price());
+        }
+       if(request.compareAtPrice()!=null && request.price()==null){
+           if(request.compareAtPrice().compareTo(variant.getPrice()) < 0){
+                throw new IllegalArgumentException("CompareAt price can't be less than price");
+           }
+           variant.setCompareAtPrice(request.compareAtPrice());
+       }
+       if(request.compareAtPrice()!=null && request.price()!=null){
+           if(request.compareAtPrice().compareTo(request.price())< 0)
+               throw new IllegalArgumentException("CompareAt price can't be less than price");
+
+           variant.setPrice(request.price());
+           variant.setCompareAtPrice(request.compareAtPrice());
+       }
+
+       if(request.attributes()!=null &&  !request.attributes().isEmpty()){
+           var normalizedRequestAttributes=normalizeAttributes(request.attributes());
+           variant.setAttributes(normalizedRequestAttributes);
+       }
+       variantRepository.save(variant);
 
     }
+
 
 
 
@@ -264,6 +311,32 @@ public class ProductService {
         return sku.trim().toLowerCase();
     }
 
+    private Map<String,String> normalizeAttributes(Map<String,String> rawAttributes){
+        if (rawAttributes == null || rawAttributes.isEmpty()) {
+            return new HashMap<>();
+        }
+
+        Map<String,String> normalized=new HashMap<>();
+        for(Map.Entry<String,String> entry: rawAttributes.entrySet()){
+            String rawKey = entry.getKey();
+            String rawValue = entry.getValue();
+
+            if (rawKey == null || rawValue == null) {
+                throw new IllegalArgumentException("Attribute key and value must not be null");
+            }
+
+            String cleanKey = rawKey.trim().toLowerCase(Locale.ROOT);
+            String cleanValue = rawValue.trim().toLowerCase(Locale.ROOT);
+
+            if(cleanKey.isEmpty() || cleanValue.isEmpty()){
+                throw new IllegalArgumentException("Attribute key and value must not be blank");
+            }
+            if(normalized.put(cleanKey,cleanValue)!=null){
+                throw new IllegalArgumentException("Duplicate attribute key found: " + cleanKey);
+            }
+        }
+        return  normalized;
+    }
 
     private Category getValidCategory(Long categoryId) {
         Category category = categoryRepository.findById(categoryId)
@@ -274,6 +347,7 @@ public class ProductService {
         }
         return category;
     }
+
 
 }
 

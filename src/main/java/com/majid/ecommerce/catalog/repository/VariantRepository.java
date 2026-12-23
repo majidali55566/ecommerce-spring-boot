@@ -18,4 +18,7 @@ public interface VariantRepository extends CrudRepository<ProductVariant,Long> {
     where v.storeId = :storeId and v.sku in :skus
     """)
     Set<String> findExistingSkus(@Param("storeId") Long storeId, @Param("skus") Collection<String> skus);
+
+    Optional<ProductVariant> findByVariantIdAndProduct_ProductId(Long variantId, Long productId);
+
 }

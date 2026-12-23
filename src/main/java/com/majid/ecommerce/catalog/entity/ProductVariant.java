@@ -45,7 +45,7 @@ public class ProductVariant extends BaseAuditableEntity {
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "attributes",nullable = false,columnDefinition = "jsonb")
-    private Map<String,Object> attributes=new HashMap<>();
+    private Map<String,String> attributes=new HashMap<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
