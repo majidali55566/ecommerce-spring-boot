@@ -37,6 +37,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(c->
                     c.requestMatchers("/auth/**").permitAll()
                             .requestMatchers("/categories/**").permitAll()
+                            .requestMatchers("/api/v1/products/**").permitAll()
                             .requestMatchers("/vendors/**").authenticated()
                     .anyRequest().authenticated())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

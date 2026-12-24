@@ -146,14 +146,12 @@ public class ProductService {
         return productMapper.toProductDetailsDto(product);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public List<VendorProductSummaryDto> listVendorProducts(Long storeId,long page,long size) {
         List<Long> ids=productRepository.findPageIds(storeId,size,page * size);
         if(ids.isEmpty()){
             return List.of();
         }
-        List<VendorProductSummaryDto> testing=productRepository.findSummaries(ids);
-        testing.forEach(System.out::println);
         Map<Long,VendorProductSummaryDto> byIds=productRepository.findSummaries(ids)
                 .stream()
                 .collect(Collectors.toMap(VendorProductSummaryDto::productId,
@@ -175,45 +173,55 @@ public class ProductService {
     }
 
     @Transactional
-    public void updateProductVariant(UpdateProductVariantRequest request,Long storeId,Long productId, Long variantId) {
-       Product product= productRepository.findByProductIdAndStoreId(productId,storeId).orElseThrow(()->
+    public ProductVariantResponse updateProductVariant(UpdateProductVariantRequest request, Long storeId, Long productId, Long variantId) {
+        productRepository.findByProductIdAndStoreId(productId,storeId).orElseThrow(()->
                 new ResourceNotFoundException("Product not found"));
 
        ProductVariant variant= variantRepository.findByVariantIdAndProduct_ProductId(variantId,productId)
                 .orElseThrow(()->
                     new ResourceNotFoundException("variant not found"));
 
-       if(request.sku()!=null && !request.sku().isEmpty()){
-           variantRepository.e
-           //update sku
-       }
-        if (request.price() != null && request.compareAtPrice() == null) {
-            BigDecimal compareAt = variant.getCompareAtPrice();
-            if (compareAt != null && compareAt.compareTo(request.price()) < 0) {
-                throw new IllegalArgumentException("Price can't be greater than compareAt price");
-            }
-            variant.setPrice(request.price());
-        }
-       if(request.compareAtPrice()!=null && request.price()==null){
-           if(request.compareAtPrice().compareTo(variant.getPrice()) < 0){
-                throw new IllegalArgumentException("CompareAt price can't be less than price");
+       if(request.sku()!=null && !request.sku().isBlank()){
+          String sku= normalizeSku(request.sku());
+          Set<String> taken= variantRepository.findExistingSkus(storeId,Set.of(sku));
+           if(!taken.isEmpty()){
+               throw  new DuplicateResourceException("Sku already exists "+taken);
            }
-           variant.setCompareAtPrice(request.compareAtPrice());
+           variant.setSku(sku);
        }
-       if(request.compareAtPrice()!=null && request.price()!=null){
-           if(request.compareAtPrice().compareTo(request.price())< 0)
-               throw new IllegalArgumentException("CompareAt price can't be less than price");
+       BigDecimal effectivePrice=request.price()!=null ? request.price() : variant.getPrice();
+       BigDecimal effectiveCompareAt=request.compareAtPrice()!=null ? request.compareAtPrice() : variant.getCompareAtPrice();
 
-           variant.setPrice(request.price());
-           variant.setCompareAtPrice(request.compareAtPrice());
+       if(effectivePrice!=null && effectiveCompareAt!=null && effectiveCompareAt.compareTo(effectivePrice) < 0){
+           throw new IllegalArgumentException("CompareAt price can not be less than price");
        }
+       if(request.price()!=null)
+           variant.setPrice(request.price());
+
+        if(request.compareAtPrice()!=null)
+            variant.setCompareAtPrice(request.compareAtPrice());
+
 
        if(request.attributes()!=null &&  !request.attributes().isEmpty()){
            var normalizedRequestAttributes=normalizeAttributes(request.attributes());
            variant.setAttributes(normalizedRequestAttributes);
        }
-       variantRepository.save(variant);
+       ProductVariant updatedVariant= variantRepository.save(variant);
 
+     return  productMapper.toVariantDto(updatedVariant);
+
+    }
+
+    @Transactional(readOnly = true)
+    public ProductVariantResponse getProductVariant(Long storeId,Long productId,Long variantId){
+        productRepository.findByProductIdAndStoreId(productId,storeId).orElseThrow(()->
+                new ResourceNotFoundException("Product not found"));
+
+        ProductVariant variant= variantRepository.findByVariantIdAndProduct_ProductId(variantId,productId)
+                .orElseThrow(()->
+                        new ResourceNotFoundException("variant not found"));
+
+        return  productMapper.toVariantDto(variant);
     }
 
 

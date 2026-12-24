@@ -1,6 +1,7 @@
 package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.*;
+import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -33,8 +34,13 @@ public class CatalogProductManagement implements ProductManagement {
     }
 
     @Override
-    public void updateProductVariant(UpdateProductVariantRequest request,Long storeId,Long productId, Long variantId) {
-         productService.updateProductVariant(request,storeId,productId,variantId);
+    public ProductVariantResponse updateProductVariant(UpdateProductVariantRequest request, Long storeId, Long productId, Long variantId) {
+       return   productService.updateProductVariant(request,storeId,productId,variantId);
+    }
+
+    @Override
+    public ProductVariantResponse getProductVariant(Long storeId, Long productId, Long variantId) {
+        return productService.getProductVariant(storeId,productId,variantId);
     }
 
 }

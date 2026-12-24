@@ -2,6 +2,7 @@ package com.majid.ecommerce.vendor.controller;
 
 
 import com.majid.ecommerce.catalog.api.*;
+import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
 import com.majid.ecommerce.vendor.service.VendorStoreService;
 import jakarta.validation.Valid;
@@ -77,15 +78,27 @@ public class VendorProductController {
 
     @PatchMapping("/{productId}/variants/{variantId}")
     @PreAuthorize("hasRole('VENDOR')")
-    public ResponseEntity<Void> updateProductVariant(
+    public ResponseEntity<ProductVariantResponse> updateProductVariant(
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @RequestBody UpdateProductVariantRequest request,
             @PathVariable("productId") Long productId,
             @PathVariable("variantId") Long variantId
     ){
         long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
-        productManagement.updateProductVariant(request,activeStoreId,productId,variantId);
-        return ResponseEntity.ok().build();
+       ProductVariantResponse response= productManagement.updateProductVariant(request,activeStoreId,productId,variantId);
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping("/{productId}/variants/{variantId}")
+    @PreAuthorize("hasRole('VENDOR')")
+    public ResponseEntity<ProductVariantResponse> updateProductVariant(
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @PathVariable("productId") Long productId,
+            @PathVariable("variantId") Long variantId
+    ){
+        long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        ProductVariantResponse response= productManagement
+                .getProductVariant(activeStoreId,productId,variantId);
+        return ResponseEntity.ok(response);
     }
 
 

@@ -3,8 +3,10 @@ package com.majid.ecommerce.catalog.mapper;
 
 import com.majid.ecommerce.catalog.api.*;
 import com.majid.ecommerce.catalog.dto.ProductImageResponse;
+import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
 import com.majid.ecommerce.catalog.entity.Product;
 import com.majid.ecommerce.catalog.entity.ProductImage;
+import com.majid.ecommerce.catalog.entity.ProductVariant;
 import com.majid.ecommerce.catalog.service.ProductImageUrlResolver;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -28,6 +30,8 @@ public abstract class ProductMapper {
         public abstract UpdateProductDetailsResponse toUpdateDto(Product product);
 
         public abstract ProductDetailsResponse toProductDetailsDto(Product product);
+
+        public abstract ProductVariantResponse toVariantDto(ProductVariant variant);
 
 
 }

@@ -24,6 +24,7 @@ CREATE TABLE user_roles
     role_id BIGINT NOT NULL REFERENCES roles (id),
     PRIMARY KEY (user_id, role_id)
 );
+CREATE INDEX idx_user_roles_role ON user_roles (role_id);
 
 CREATE TABLE otp_tokens
 (
@@ -103,9 +104,13 @@ CREATE TABLE products
     created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 
-
-    UNIQUE (store_id, slug)
+    UNIQUE (store_id, slug),
+    CONSTRAINT uq_products_id_store UNIQUE (id,store_id)
 );
+CREATE INDEX idx_products_category ON products(category_id);
+CREATE INDEX ix_products_store_created_id
+    ON products (store_id, created_at, id);
+
 
 CREATE TABLE product_images
 (
@@ -114,6 +119,8 @@ CREATE TABLE product_images
     object_key     TEXT   NOT NULL UNIQUE,
     display_order INT    NOT NULL DEFAULT 0
 );
+CREATE INDEX idx_product_images_product ON product_images(product_id,display_order);
+
 
 CREATE TABLE product_variants
 (
@@ -130,5 +137,13 @@ CREATE TABLE product_variants
 
     UNIQUE (store_id,sku),
     CHECK (price >= 0),
-    CHECK (compare_at_price IS NULL OR compare_at_price >= 0)
+    CHECK (compare_at_price IS NULL OR compare_at_price >= 0),
+    CONSTRAINT chk_variant_status
+        CHECK (status IN ('ACTIVE', 'INACTIVE', 'ARCHIVED')),
+    CONSTRAINT uq_variant_id_store UNIQUE(id,store_id),
+    CONSTRAINT fk_variant_product_store
+            FOREIGN KEY (product_id,store_id)
+            REFERENCES products(id,store_id)
 );
+CREATE INDEX idx_variants_product ON product_variants(product_id);
+
