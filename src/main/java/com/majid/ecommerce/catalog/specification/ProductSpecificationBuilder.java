@@ -15,7 +15,7 @@ public class ProductSpecificationBuilder {
                 .and(ProductSpecifications.byCategoryId(filter.categoryId()))
                 .and(ProductSpecifications.byCategorySlug(filter.categorySlug()))
                 .and(ProductSpecifications.byCategoryName(filter.categoryName()))
-                .and(ProductSpecifications.search(filter.keyword()))
+                .and(ProductSpecifications.search(filter.search()))
                 .and(ProductSpecifications.byBrands(filter.brands()))
                 .and(ProductSpecifications.priceBetween(filter.minPrice(), filter.maxPrice()));
 

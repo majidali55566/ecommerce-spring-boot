@@ -2,6 +2,9 @@ package com.majid.ecommerce.catalog.repository;
 
 import com.majid.ecommerce.catalog.api.VendorProductSummaryDto;
 import com.majid.ecommerce.catalog.entity.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -9,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,14 +34,14 @@ public interface ProductRepository extends JpaRepository<Product,Long>, JpaSpeci
     );
     @EntityGraph(attributePaths = {"category","productImages"})
     @Query("""
-          SELECT p FROM Product p WHERE p.storeId= :storeId AND p.id= :productId
+          SELECT p FROM Product p WHERE p.storeId= :storeId AND p.productId= :productId
           """)
     Optional<Product> findWithImagesAndCategory(
             @Param("productId")Long productId
             ,@Param("storeId")Long storeId);
     @EntityGraph(attributePaths = {"productVariants"})
     @Query("""
-          SELECT p FROM Product p WHERE p.storeId= :storeId AND p.id= :productId
+          SELECT p FROM Product p WHERE p.storeId= :storeId AND p.productId= :productId
           """)
     Optional<Product> findWithVariants(
             @Param("productId")Long productId,
@@ -74,9 +78,36 @@ public interface ProductRepository extends JpaRepository<Product,Long>, JpaSpeci
         """, nativeQuery = true)
     List<VendorProductSummaryDto> findSummaries(@Param("ids") List<Long> ids);
 
+    @Query("""
+        select distinct p from Product p
+        left join fetch p.productImages
+        where p.productId in :ids
+        """)
+    List<Product> findWithImagesByIdIn(@Param("ids") Collection<Long> ids);
 
+    @Query("""
+        select distinct p from Product p
+        left join fetch p.category
+        left join fetch p.productVariants
+        where p.productId in :ids
+        """)
+    List<Product> findWithCategoryAndVariantsByIdIn(@Param("ids") Collection<Long> ids);
 
+    @EntityGraph(attributePaths = {"category", "productImages"})
+    @Query("""
+    SELECT p FROM Product p
+    WHERE p.productId = :productId
+      AND p.status = 'ACTIVE'
+""")
+    Optional<Product> findPublicWithImagesAndCategory(@Param("productId") Long productId);
 
+    @EntityGraph(attributePaths = {"productVariants"})
+    @Query("""
+    SELECT p FROM Product p
+    WHERE p.productId = :productId
+      AND p.status = 'ACTIVE'
+""")
+    Optional<Product> findPublicWithVariants(@Param("productId") Long productId);
 
 }
 

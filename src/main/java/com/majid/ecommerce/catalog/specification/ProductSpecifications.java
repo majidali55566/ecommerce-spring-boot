@@ -85,20 +85,22 @@ public class ProductSpecifications {
         return (root, query, cb) -> {
             if (minPrice == null && maxPrice == null) return cb.conjunction();
 
-            // Avoid duplicate rows when joining variants
-            query.distinct(true);
-            Join<Product, ProductVariant> variants = root.join("productVariants", JoinType.INNER);
+            Subquery<Long> variant=query.subquery(Long.class);
+            Root<ProductVariant> v=variant.from(ProductVariant.class);
+
 
             List<Predicate> predicates = new ArrayList<>();
-            predicates.add(cb.equal(variants.get("status"), VariantStatus.ACTIVE));
+            predicates.add(cb.equal(v.get("product"), root));
+            predicates.add(cb.equal(v.get("status"), VariantStatus.ACTIVE));
 
             if (minPrice != null) {
-                predicates.add(cb.greaterThanOrEqualTo(variants.get("price"), minPrice));
+                predicates.add(cb.greaterThanOrEqualTo(v.get("price"), minPrice));
             }
             if (maxPrice != null) {
-                predicates.add(cb.lessThanOrEqualTo(variants.get("price"), maxPrice));
+                predicates.add(cb.lessThanOrEqualTo(v.get("price"), maxPrice));
             }
-            return cb.and(predicates.toArray(new Predicate[0]));
+            variant.select(v.get("id")).where(predicates.toArray(new Predicate[0]));
+            return cb.exists(variant);
         };
     }
 }

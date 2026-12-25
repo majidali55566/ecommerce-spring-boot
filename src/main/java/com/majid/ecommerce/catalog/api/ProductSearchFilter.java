@@ -9,7 +9,7 @@ public record ProductSearchFilter(
          String categoryName,
          Long categoryId,
          String categorySlug,
-         String keyword,
+         String search,
          List<String> brands,
          BigDecimal minPrice,
          BigDecimal maxPrice
