@@ -1,10 +1,10 @@
-package com.majid.ecommerce.vendor.mapper;
+package com.majid.ecommerce.store.mapper;
 
 
-import com.majid.ecommerce.vendor.dto.ApplyStoreRequest;
-import com.majid.ecommerce.vendor.dto.UpdateStoreRequest;
-import com.majid.ecommerce.vendor.dto.VendorResponse;
-import com.majid.ecommerce.vendor.entity.Store;
+import com.majid.ecommerce.store.api.ApplyStoreRequest;
+import com.majid.ecommerce.store.api.UpdateStoreRequest;
+import com.majid.ecommerce.store.api.VendorResponse;
+import com.majid.ecommerce.store.entity.Store;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring",unmappedTargetPolicy = ReportingPolicy.ERROR)

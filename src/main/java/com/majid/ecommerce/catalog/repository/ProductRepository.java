@@ -2,9 +2,6 @@ package com.majid.ecommerce.catalog.repository;
 
 import com.majid.ecommerce.catalog.api.VendorProductSummaryDto;
 import com.majid.ecommerce.catalog.entity.Product;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -98,7 +95,12 @@ public interface ProductRepository extends JpaRepository<Product,Long>, JpaSpeci
     SELECT p FROM Product p
     WHERE p.productId = :productId
       AND p.status = 'ACTIVE'
-""")
+      AND EXISTS (
+          SELECT 1 FROM Store s
+          WHERE s.storeId = p.storeId
+            AND s.storeStatus = 'ACTIVE'
+      )
+    """)
     Optional<Product> findPublicWithImagesAndCategory(@Param("productId") Long productId);
 
     @EntityGraph(attributePaths = {"productVariants"})

@@ -1,6 +1,4 @@
-package com.majid.ecommerce.vendor.dto;
-
-import com.majid.ecommerce.identity.dto.UserDto;
+package com.majid.ecommerce.store.api;
 
 import java.time.OffsetDateTime;
 

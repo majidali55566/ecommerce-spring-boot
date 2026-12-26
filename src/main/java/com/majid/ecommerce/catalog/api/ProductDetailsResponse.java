@@ -3,7 +3,6 @@ package com.majid.ecommerce.catalog.api;
 import com.majid.ecommerce.catalog.dto.CategorySummary;
 import com.majid.ecommerce.catalog.dto.ProductImageResponse;
 import com.majid.ecommerce.catalog.dto.ProductStatus;
-import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
 
 import java.util.List;
 

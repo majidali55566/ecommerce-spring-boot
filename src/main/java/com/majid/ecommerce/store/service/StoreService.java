@@ -1,19 +1,19 @@
-package com.majid.ecommerce.vendor.service;
+package com.majid.ecommerce.store.service;
 
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
 import com.majid.ecommerce.common.exceptions.StoreApplicationConflictException;
 import com.majid.ecommerce.identity.api.IdentityUserApi;
-import com.majid.ecommerce.identity.api.UserIdentity;
 import com.majid.ecommerce.identity.api.RoleType;
-import com.majid.ecommerce.vendor.dto.ApplyStoreRequest;
-import com.majid.ecommerce.vendor.dto.UpdateStoreRequest;
-import com.majid.ecommerce.vendor.dto.VendorResponse;
-import com.majid.ecommerce.vendor.dto.StoreStatus;
-import com.majid.ecommerce.vendor.entity.Store;
-import com.majid.ecommerce.vendor.mapper.StoreMapper;
-import com.majid.ecommerce.vendor.repository.StoreRepository;
+import com.majid.ecommerce.identity.api.UserIdentity;
+import com.majid.ecommerce.store.api.StoreManagement;
+import com.majid.ecommerce.store.api.StoreStatus;
+import com.majid.ecommerce.store.entity.Store;
+import com.majid.ecommerce.store.mapper.StoreMapper;
+import com.majid.ecommerce.store.repository.StoreRepository;
+import com.majid.ecommerce.store.api.ApplyStoreRequest;
+import com.majid.ecommerce.store.api.VendorResponse;
+import com.majid.ecommerce.store.api.UpdateStoreRequest;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -23,30 +23,18 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class VendorStoreService {
-
-    private final IdentityUserApi userIdentityApi;
-
+public class StoreService implements StoreManagement {
     private final StoreRepository storeRepository;
+    private final IdentityUserApi userIdentityApi;
     private final StoreMapper storeMapper;
 
 
-    public Long requireActiveStoreId(Long userId){
-        Store store = storeRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Store not found for given user"));
-        if (store.getStoreStatus() != StoreStatus.ACTIVE) {
-            throw new AccessDeniedException("Cannot manage products while store is not active");
-        }
-        return store.getStoreId();
-    }
 
-
+    @Override
     @Transactional
-    public Store applyForStore(ApplyStoreRequest request, Long userId) {
-       UserIdentity user= userIdentityApi.getUserIdentity(userId);
+    public VendorResponse applyForStore(ApplyStoreRequest request, Long userId) {
+        UserIdentity user= userIdentityApi.getUserIdentity(userId);
         boolean hasCustomerRole = user.roles() != null && user.roles().contains(RoleType.ROLE_CUSTOMER.name());
-
-
 
 
         if (!user.isVerified() || !hasCustomerRole)
@@ -91,22 +79,17 @@ public class VendorStoreService {
         }
         try {
             Store newStore = storeRepository.saveAndFlush(store);
-            return newStore;
+
+            return storeMapper.toApplyVendorResponseDto(store);
         } catch (DataIntegrityViolationException ex) {
             throw translateConstraintViolation(ex);
         }
 
     }
 
-    @Transactional(readOnly = true)
-    public VendorResponse me(Long userId) {
-        Store store = storeRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
-        return storeMapper.toApplyVendorResponseDto(store);
-    }
-
+    @Override
     @Transactional
-    public VendorResponse updateStoreByUserId(UpdateStoreRequest request, Long userId) {
+    public VendorResponse updateStore(UpdateStoreRequest request, Long userId) {
         Store store = storeRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
 
@@ -140,6 +123,34 @@ public class VendorStoreService {
             throw translateConstraintViolation(ex);
         }
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public VendorResponse me(Long userId) {
+        Store store = storeRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
+        return storeMapper.toApplyVendorResponseDto(store);
+    }
+
+    @Override
+    public Long requireActiveStoreId(Long userId){
+        Store store = storeRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Store not found for given user"));
+        if (store.getStoreStatus() != StoreStatus.ACTIVE) {
+            throw new AccessDeniedException("Cannot manage products while store is not active");
+        }
+        return store.getStoreId();
+    }
+
+    @Override
+    public boolean isStoreActive(Long storeId) {
+        return storeRepository.existsByStoreIdAndStoreStatus(
+                storeId,
+                StoreStatus.ACTIVE
+        );
+    }
+
 
 
     private StoreApplicationConflictException translateConstraintViolation(DataIntegrityViolationException ex) {

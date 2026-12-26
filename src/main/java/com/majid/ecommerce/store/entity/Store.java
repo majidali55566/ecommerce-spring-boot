@@ -1,12 +1,10 @@
-package com.majid.ecommerce.vendor.entity;
+package com.majid.ecommerce.store.entity;
 
 
-import com.majid.ecommerce.identity.entity.User;
-import com.majid.ecommerce.vendor.dto.StoreStatus;
+import com.majid.ecommerce.store.api.StoreStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

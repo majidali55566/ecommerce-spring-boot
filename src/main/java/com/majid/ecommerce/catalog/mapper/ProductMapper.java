@@ -3,14 +3,13 @@ package com.majid.ecommerce.catalog.mapper;
 
 import com.majid.ecommerce.catalog.api.*;
 import com.majid.ecommerce.catalog.dto.ProductImageResponse;
-import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
+import com.majid.ecommerce.catalog.api.ProductVariantResponse;
 import com.majid.ecommerce.catalog.entity.Product;
 import com.majid.ecommerce.catalog.entity.ProductImage;
 import com.majid.ecommerce.catalog.entity.ProductVariant;
 import com.majid.ecommerce.catalog.service.ProductImageUrlResolver;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.Named;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
@@ -31,6 +30,11 @@ public abstract class ProductMapper {
 
         public abstract ProductDetailsResponse toProductDetailsDto(Product product);
 
+        @Mapping(target = "productVariants", source = "productVariants")
+        public abstract ProductDetailsResponse toPublicProductDetailsResponse(
+                Product product,
+                List<ProductVariant> productVariants
+        );
         public abstract ProductVariantResponse toVariantDto(ProductVariant variant);
 
 

@@ -1,7 +1,5 @@
 package com.majid.ecommerce.catalog.api;
 
-import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
-
 import java.util.List;
 
 

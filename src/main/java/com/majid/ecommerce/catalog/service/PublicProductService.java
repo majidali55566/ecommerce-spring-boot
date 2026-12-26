@@ -2,12 +2,14 @@ package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.ProductDetailsResponse;
 import com.majid.ecommerce.catalog.api.ProductSearchFilter;
-import com.majid.ecommerce.catalog.dto.ProductStatus;
+import com.majid.ecommerce.catalog.dto.VariantStatus;
 import com.majid.ecommerce.catalog.entity.Product;
+import com.majid.ecommerce.catalog.entity.ProductVariant;
 import com.majid.ecommerce.catalog.mapper.ProductMapper;
 import com.majid.ecommerce.catalog.repository.ProductRepository;
 import com.majid.ecommerce.catalog.specification.ProductSpecificationBuilder;
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
+import com.majid.ecommerce.store.api.StoreDirectory;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
@@ -23,21 +25,22 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class PublicCatalogQueryService {
+public class PublicProductService {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final EntityManager entityManager;
+    private final StoreDirectory stores;
 
     @Transactional(readOnly = true)
     public Page<ProductDetailsResponse> searchProducts(ProductSearchFilter filter, Pageable pageable) {
-        Specification<Product> spec = ProductSpecificationBuilder.build(filter);
+        Specification<Product> spec = ProductSpecificationBuilder.build(filter,resolveVisibleStores(filter));
 
         List<Long> ids = findPageIds(spec, pageable);
         long total = productRepository.count(spec);
@@ -64,14 +67,20 @@ public class PublicCatalogQueryService {
     }
 
     @Transactional(readOnly = true)
-    public ProductDetailsResponse getPublicProductDetails(Long productId){
-       Product product= productRepository.findPublicWithImagesAndCategory(productId)
-                .orElseThrow(()->new ResourceNotFoundException("Product not found"));
+    public ProductDetailsResponse getPublicProductDetails(Long productId) {
+        Product product = productRepository.findPublicWithImagesAndCategory(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        productRepository.findPublicWithVariants(productId)
-                .orElseThrow(()->new ResourceNotFoundException("Product not found"));
+        productRepository.findPublicWithVariants(productId);
 
-        return productMapper.toProductDetailsDto(product);
+        List<ProductVariant> activeVariants = product.getProductVariants().stream()
+                .filter(v -> v.getStatus() == VariantStatus.ACTIVE)
+                .toList();
+
+        if (activeVariants.isEmpty()) {
+            throw new ResourceNotFoundException("No active variant found");
+        }
+        return productMapper.toPublicProductDetailsResponse(product, activeVariants);
     }
 
     private List<Long> findPageIds(Specification<Product> spec, Pageable pageable){
@@ -93,5 +102,14 @@ public class PublicCatalogQueryService {
         query.setFirstResult((int) pageable.getOffset());
         query.setMaxResults(pageable.getPageSize());
         return query.getResultList();
+    }
+    private Set<Long> resolveVisibleStores(ProductSearchFilter filter) {
+        String slug = filter == null ? null : filter.storeSlug();
+        if (slug == null || slug.isBlank()) {
+            return stores.activeStoreIds();
+        }
+        return stores.findActiveStoreIdBySlug(slug)
+                .map(id -> Set.of(id))
+                .orElse(Set.of());
     }
 }

@@ -2,8 +2,7 @@ package com.majid.ecommerce.catalog.controller;
 
 import com.majid.ecommerce.catalog.api.ProductDetailsResponse;
 import com.majid.ecommerce.catalog.api.ProductSearchFilter;
-import com.majid.ecommerce.catalog.entity.Product;
-import com.majid.ecommerce.catalog.service.PublicCatalogQueryService;
+import com.majid.ecommerce.catalog.service.PublicProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class PublicProductController {
 
-    private final PublicCatalogQueryService publicCatalogQueryService;
+    private final PublicProductService publicCatalogQueryService;
 
     @GetMapping("/products")
     public ResponseEntity<Page<ProductDetailsResponse>> getPublicProducts(

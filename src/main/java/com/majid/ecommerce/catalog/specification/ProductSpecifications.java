@@ -4,47 +4,28 @@ import com.majid.ecommerce.catalog.dto.ProductStatus;
 import com.majid.ecommerce.catalog.dto.VariantStatus;
 import com.majid.ecommerce.catalog.entity.Product;
 import com.majid.ecommerce.catalog.entity.ProductVariant;
-import com.majid.ecommerce.vendor.dto.StoreStatus;
-import com.majid.ecommerce.vendor.entity.Store;
 import jakarta.persistence.criteria.*;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 public class ProductSpecifications {
 
-    public static Specification<Product> isPubliclyVisible() {
-        return (root, query, cb) -> {
-            Subquery<Long> activeStoreIds = query.subquery(Long.class);
-            Root<Store> storeRoot = activeStoreIds.from(Store.class);
-            activeStoreIds.select(storeRoot.get("storeId"))
-                    .where(cb.equal(storeRoot.get("storeStatus"), StoreStatus.ACTIVE));
-
-            return cb.and(
-                    cb.equal(root.get("status"), ProductStatus.ACTIVE),
-                    root.get("storeId").in(activeStoreIds)
-            );
-        };
+    public static Specification<Product> isActive() {
+        return (root, query, cb) -> cb.equal(root.get("status"), ProductStatus.ACTIVE);
+    }
+    public static Specification<Product> inStores(Collection<Long> storeIds) {
+        return (root, query, cb) -> storeIds.isEmpty()
+                ? cb.disjunction()          // no visible stores, so no products
+                : root.get("storeId").in(storeIds);
     }
 
     public static Specification<Product> byStoreId(Long storeId) {
         return (root, query, cb) ->
                 storeId == null ? cb.conjunction() : cb.equal(root.get("storeId"), storeId);
-    }
-
-    public static Specification<Product> byStoreSlug(String storeSlug) {
-        return (root, query, cb) -> {
-            if (storeSlug == null || storeSlug.isBlank()) return cb.conjunction();
-
-            Subquery<Long> storeIds = query.subquery(Long.class);
-            Root<Store> storeRoot = storeIds.from(Store.class);
-            storeIds.select(storeRoot.get("storeId"))
-                    .where(cb.equal(storeRoot.get("slug"), storeSlug));
-
-            return root.get("storeId").in(storeIds);
-        };
     }
 
     public static Specification<Product> byCategoryId(Long categoryId) {

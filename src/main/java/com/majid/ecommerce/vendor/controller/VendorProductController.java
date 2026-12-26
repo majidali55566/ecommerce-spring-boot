@@ -2,9 +2,9 @@ package com.majid.ecommerce.vendor.controller;
 
 
 import com.majid.ecommerce.catalog.api.*;
-import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
+import com.majid.ecommerce.catalog.api.ProductVariantResponse;
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
-import com.majid.ecommerce.vendor.service.VendorStoreService;
+import com.majid.ecommerce.store.api.StoreManagement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,13 +26,13 @@ import java.util.List;
 public class VendorProductController {
 
     private final ProductManagement productManagement;
-    private final VendorStoreService vendorStoreService;
+    private final StoreManagement storeManagement;
 
 
     @PostMapping()
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<CreateProductResponse> createProduct(@Valid @RequestBody CreateProductRequest request, @AuthenticationPrincipal CustomUserPrincipal principal) {
-        Long activeStoreId = vendorStoreService.requireActiveStoreId(principal.getUserId());
+        Long activeStoreId = storeManagement.requireActiveStoreId(principal.getUserId());
         CreateProductResponse response = productManagement.createProduct(request, activeStoreId);
         return ResponseEntity.ok().body(response);
     }
@@ -49,7 +49,7 @@ public class VendorProductController {
             ){
 
 
-        Long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        Long activeStoreId=storeManagement.requireActiveStoreId(principal.getUserId());
         List<VendorProductSummaryDto> products=productManagement.getVendorProducts(activeStoreId,pageable.getPageNumber(), pageable.getPageSize());
         return ResponseEntity.ok().body(products);
     }
@@ -61,7 +61,7 @@ public class VendorProductController {
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @PathVariable("productId")Long productId
             ){
-        Long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        Long activeStoreId=storeManagement.requireActiveStoreId(principal.getUserId());
        UpdateProductDetailsResponse response= productManagement.updateProductDetails(request,activeStoreId,productId);
        return ResponseEntity.ok(response);
     }
@@ -70,7 +70,7 @@ public class VendorProductController {
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<ProductDetailsResponse> getVendorProductById(@AuthenticationPrincipal CustomUserPrincipal principal,
                                                                        @PathVariable("productId")Long productId){
-        Long activeStoreId= vendorStoreService.requireActiveStoreId(principal.getUserId());
+        Long activeStoreId= storeManagement.requireActiveStoreId(principal.getUserId());
        var productDetailsResponse= productManagement.getProductDetails(productId,activeStoreId);
        log.info("product {}",productDetailsResponse);
        return ResponseEntity.ok().body(productDetailsResponse);
@@ -84,7 +84,7 @@ public class VendorProductController {
             @PathVariable("productId") Long productId,
             @PathVariable("variantId") Long variantId
     ){
-        long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        long activeStoreId=storeManagement.requireActiveStoreId(principal.getUserId());
        ProductVariantResponse response= productManagement.updateProductVariant(request,activeStoreId,productId,variantId);
         return ResponseEntity.ok(response);
     }
@@ -95,7 +95,7 @@ public class VendorProductController {
             @PathVariable("productId") Long productId,
             @PathVariable("variantId") Long variantId
     ){
-        long activeStoreId=vendorStoreService.requireActiveStoreId(principal.getUserId());
+        long activeStoreId=storeManagement.requireActiveStoreId(principal.getUserId());
         ProductVariantResponse response= productManagement
                 .getProductVariant(activeStoreId,productId,variantId);
         return ResponseEntity.ok(response);

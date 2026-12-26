@@ -1,12 +1,10 @@
 package com.majid.ecommerce.vendor.controller;
 
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
-import com.majid.ecommerce.vendor.dto.ApplyStoreRequest;
-import com.majid.ecommerce.vendor.dto.UpdateStoreRequest;
-import com.majid.ecommerce.vendor.dto.VendorResponse;
-import com.majid.ecommerce.vendor.entity.Store;
-import com.majid.ecommerce.vendor.mapper.StoreMapper;
-import com.majid.ecommerce.vendor.service.VendorStoreService;
+import com.majid.ecommerce.store.api.StoreManagement;
+import com.majid.ecommerce.store.api.ApplyStoreRequest;
+import com.majid.ecommerce.store.api.UpdateStoreRequest;
+import com.majid.ecommerce.store.api.VendorResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,24 +20,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/vendors/store")
 @RequiredArgsConstructor
 public class VendorController {
-    private final VendorStoreService storeService;
-    private final StoreMapper storeMapper;
-
-
+    private final StoreManagement storeManagement;
 
     @PostMapping()
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<VendorResponse> apply(@Valid @RequestBody ApplyStoreRequest request
             , @AuthenticationPrincipal CustomUserPrincipal principal, HttpServletResponse response) {
-        Store vendorApplication = storeService.applyForStore(request, principal.getUserId());
-        VendorResponse vendorResponse = storeMapper.toApplyVendorResponseDto(vendorApplication);
-        return ResponseEntity.status(HttpStatus.CREATED).body(vendorResponse);
+        VendorResponse vendorApplication = storeManagement.applyForStore(request, principal.getUserId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(vendorApplication);
     }
 
     @GetMapping()
     @PreAuthorize("hasRole('VENDOR')")
     public ResponseEntity<VendorResponse> me(@AuthenticationPrincipal CustomUserPrincipal principal) {
-        VendorResponse response = storeService.me(principal.getUserId());
+        VendorResponse response = storeManagement.me(principal.getUserId());
         return ResponseEntity.ok(response);
     }
 
@@ -49,7 +43,7 @@ public class VendorController {
             @Valid @RequestBody UpdateStoreRequest request
             , @AuthenticationPrincipal CustomUserPrincipal principal
     ) {
-        VendorResponse vendorResponse = storeService.updateStoreByUserId(request, principal.getUserId());
+        VendorResponse vendorResponse = storeManagement.updateStore(request, principal.getUserId());
         return ResponseEntity.ok(vendorResponse);
     }
 

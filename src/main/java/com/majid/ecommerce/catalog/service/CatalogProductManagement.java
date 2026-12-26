@@ -1,7 +1,7 @@
 package com.majid.ecommerce.catalog.service;
 
 import com.majid.ecommerce.catalog.api.*;
-import com.majid.ecommerce.catalog.dto.ProductVariantResponse;
+import com.majid.ecommerce.catalog.api.ProductVariantResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

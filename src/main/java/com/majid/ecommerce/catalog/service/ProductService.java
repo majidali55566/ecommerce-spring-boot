@@ -108,7 +108,7 @@ public class ProductService {
                 Category category = getValidCategory(request.categoryId());
                 existingProduct.setCategory(category);
             } else {
-                throw new IllegalStateException("Can not update category");
+                throw new IllegalArgumentException("Can not update category");
             }
         }
         boolean isSlugChanged = request.productSlug() != null && !request.productSlug().equals(existingProduct.getProductSlug());

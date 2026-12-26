@@ -4,11 +4,10 @@ import com.majid.ecommerce.catalog.api.InitiateProductImageUploadRequest;
 import com.majid.ecommerce.catalog.api.ProductImageManagement;
 import com.majid.ecommerce.catalog.api.ProductImageUploadResponse;
 import com.majid.ecommerce.identity.api.CustomUserPrincipal;
-import com.majid.ecommerce.vendor.service.VendorStoreService;
+import com.majid.ecommerce.store.api.StoreManagement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -20,14 +19,14 @@ import org.springframework.web.bind.annotation.*;
 public class ProductImageController {
 
     private final ProductImageManagement imageManagement;
-    private final VendorStoreService vendorStoreService;
+    private final StoreManagement storeManagement;
 
     @PostMapping("/upload-url")
     public ProductImageUploadResponse generateUploadUrl(
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @Valid @RequestBody InitiateProductImageUploadRequest request
     ) {
-        Long storeId = vendorStoreService.requireActiveStoreId(principal.getUserId());
+        Long storeId = storeManagement.requireActiveStoreId(principal.getUserId());
         return imageManagement.initiateUpload(
                 storeId,
                 request
@@ -39,7 +38,7 @@ public class ProductImageController {
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @PathVariable Long uploadId
     ) {
-        Long storeId = vendorStoreService.requireActiveStoreId(
+        Long storeId = storeManagement.requireActiveStoreId(
                 principal.getUserId()
         );
 

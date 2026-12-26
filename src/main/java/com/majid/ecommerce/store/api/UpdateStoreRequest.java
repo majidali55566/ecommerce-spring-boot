@@ -1,4 +1,4 @@
-package com.majid.ecommerce.vendor.dto;
+package com.majid.ecommerce.store.api;
 
 
 import jakarta.validation.constraints.Email;

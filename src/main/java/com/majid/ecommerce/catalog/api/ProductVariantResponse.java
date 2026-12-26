@@ -1,4 +1,6 @@
-package com.majid.ecommerce.catalog.dto;
+package com.majid.ecommerce.catalog.api;
+
+import com.majid.ecommerce.catalog.dto.VariantStatus;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
