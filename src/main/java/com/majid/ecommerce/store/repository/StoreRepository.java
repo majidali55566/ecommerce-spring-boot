@@ -22,11 +22,14 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
 
     boolean existsByBusinessEmailAndStoreIdNot(String businessEmail, Long storeId);
 
-    boolean existsByStoreIdAndStoreStatus(Long storeId, StoreStatus storeStatus);
 
     @Query("select s.storeId from Store s where s.storeStatus = :status")
     Set<Long> findActiveStoreIds(@Param("status") StoreStatus status);
 
     @Query("select s.storeId from Store s where s.storeStatus = :status and s.slug = :slug")
     Optional<Long> findActiveStoreId(@Param("status") StoreStatus status, @Param("slug") String slug);
+
+    Store findByStoreIdAndStoreStatus(Long storeId, StoreStatus storeStatus);
+
+
 }

@@ -37,5 +37,9 @@ public abstract class ProductMapper {
         );
         public abstract ProductVariantResponse toVariantDto(ProductVariant variant);
 
+        @Mapping(target = "productId",source = "product.productId")
+        @Mapping(target = "productName",source = "product.productName")
+        public abstract PurchasableVariant toPurchasableVariantDto(ProductVariant variant);
+
 
 }

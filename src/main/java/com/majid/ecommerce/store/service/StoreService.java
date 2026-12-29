@@ -143,13 +143,7 @@ public class StoreService implements StoreManagement {
         return store.getStoreId();
     }
 
-    @Override
-    public boolean isStoreActive(Long storeId) {
-        return storeRepository.existsByStoreIdAndStoreStatus(
-                storeId,
-                StoreStatus.ACTIVE
-        );
-    }
+
 
 
 

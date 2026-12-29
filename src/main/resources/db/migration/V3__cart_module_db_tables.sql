@@ -1,7 +1,7 @@
 CREATE TABLE carts
 (
     id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id     BIGINT REFERENCES users (id) ON DELETE CASCADE,
+    user_id     BIGINT,
     guest_token VARCHAR(64),
     status      VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
     expires_at  TIMESTAMPTZ,
@@ -29,7 +29,7 @@ CREATE TABLE cart_items
 (
     id                 BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cart_id            BIGINT NOT NULL REFERENCES carts (id) ON DELETE CASCADE,
-    store_id           BIGINT NOT NULL REFERENCES stores (id),
+    store_id           BIGINT NOT NULL,
     product_variant_id BIGINT NOT NULL,
     quantity           INT    NOT NULL,
     created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -38,10 +38,7 @@ CREATE TABLE cart_items
     CONSTRAINT uq_cart_item_variant
         UNIQUE (cart_id, product_variant_id),
     CONSTRAINT chk_cart_item_qty
-        CHECK (quantity > 0 AND quantity < 99),
-    CONSTRAINT fk_cart_item_variant_store
-        FOREIGN KEY (product_variant_id, store_id)
-        REFERENCES product_variants (id, store_id)
+        CHECK (quantity > 0 AND quantity < 99)
 );
 
 CREATE INDEX idx_cart_items_cart ON cart_items (cart_id);
