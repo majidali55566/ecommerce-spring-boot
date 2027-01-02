@@ -6,6 +6,7 @@ import com.majid.ecommerce.catalog.api.ProductImageManagement;
 import com.majid.ecommerce.catalog.api.ProductImageUploadResponse;
 import com.majid.ecommerce.catalog.dto.ProductImageUploadStatus;
 import com.majid.ecommerce.catalog.entity.ProductImageUpload;
+import com.majid.ecommerce.catalog.exception.*;
 import com.majid.ecommerce.catalog.repository.ProductImageUploadRepository;
 import com.majid.ecommerce.common.storage.api.PresignedPostUpload;
 import com.majid.ecommerce.common.storage.api.StorageService;
@@ -18,6 +19,7 @@ import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.time.OffsetDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -37,7 +39,7 @@ public class ProductImageUploadService implements ProductImageManagement {
         String extension = EXTENSIONS.get(request.contentType());
 
         if (extension == null) {
-            throw new IllegalStateException("Unsupported image type");
+            throw new UnsupportedImageTypeException(request.contentType());
 
         }
         String objectKey = "stores/" + storeId
@@ -76,40 +78,40 @@ public class ProductImageUploadService implements ProductImageManagement {
 
         Set<Long> uniqueIds = new LinkedHashSet<>(uploadIds);
         if (uniqueIds.size() != uploadIds.size()) {
-            throw new IllegalArgumentException(
-                    "Duplicate image upload IDs are not allowed"
-            );
+            throw new DuplicateImageUploadIdsException();
+
         }
         List<ProductImageUpload> uploads = productImageUploadRepository.findAllById(uniqueIds);
 
         if (uploads.size() != uniqueIds.size()) {
-            throw new IllegalArgumentException(
-                    "One or more image uploads were not found"
-            );
+            Set<Long> found = uploads.stream()
+                    .map(ProductImageUpload::getId)
+                    .collect(Collectors.toSet());
+            List<Long> missing = uniqueIds.stream()
+                    .filter(id -> !found.contains(id))
+                    .toList();
+            throw new ImageUploadNotFoundException(missing);
+
         }
         OffsetDateTime now = OffsetDateTime.now();
 
         for (ProductImageUpload upload : uploads) {
             if (!upload.getStoreId().equals(storeId)) {
-                throw new IllegalArgumentException(
-                        "You cannot attach another vendor's image"
-                );
+                throw new ImageUploadAccessDeniedException(upload.getId());
+
             }
             if (upload.getStatus() != ProductImageUploadStatus.UPLOADED) {
-                throw new IllegalArgumentException(
-                        "Image must be uploaded and confirmed before attaching"
-                );
+                throw new ImageUploadInvalidStateException(upload.getId(), "Image must be uploaded and confirmed before attaching");
             }
 
             if (!upload.getExpiresAt().isAfter(now)) {
-                throw new IllegalArgumentException(
-                        "Image upload has expired"
-                );
+                throw new ImageUploadExpiredException(upload.getId());
+
             }
         }
-        int updated=productImageUploadRepository.markAttached(uploadIds,storeId,now);
-        if(updated != uniqueIds.size()){
-            throw new IllegalArgumentException("One or more images are no longer available");
+        int updated = productImageUploadRepository.markAttached(uploadIds, storeId, now);
+        if (updated != uniqueIds.size()) {
+            throw new ImageUploadInvalidStateException("One or more Images are no longer available");
         }
         return uploads;
     }
@@ -118,46 +120,51 @@ public class ProductImageUploadService implements ProductImageManagement {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void confirmUpload(Long storeId, Long uploadId) {
         ProductImageUpload upload = productImageUploadRepository.findById(uploadId)
-                .orElseThrow(() -> new IllegalArgumentException("Image upload not found"));
+                .orElseThrow(() -> new ImageUploadNotFoundException(uploadId));
 
         if (!upload.getStoreId().equals(storeId)) {
-            throw new IllegalArgumentException(
-                    "You cannot attach another vendor's image"
-            );
+            throw new ImageUploadAccessDeniedException(uploadId);
         }
         if (upload.getStatus() == ProductImageUploadStatus.UPLOADED) return;
         if (upload.getStatus() != ProductImageUploadStatus.PENDING_UPLOAD) {
-            throw new IllegalArgumentException("Invalid image upload status");
+            throw new ImageUploadInvalidStateException(uploadId,
+                    "Image upload is not in a confirmable state");
         }
         if (!upload.getExpiresAt().isAfter(OffsetDateTime.now()))
-            throw new IllegalArgumentException("Image upload has expired");
+            throw new ImageUploadExpiredException(uploadId);
 
         StoredObjectMetadata metadata;
         try {
             metadata = storageService.inspectObject(upload.getObjectKey());
-        }catch (S3Exception ex){
+        } catch (S3Exception ex) {
             if (ex.statusCode() == 404) {
-                throw new IllegalArgumentException("Image hasn't been uploaded");
+                throw new ImageUploadInvalidStateException(uploadId,
+                        "Image file has not been uploaded to storage");
             }
             throw ex;
         }
 
 
         if (!upload.getContentType().equalsIgnoreCase(metadata.contentType())) {
-            throw new IllegalArgumentException("Image content type mismatch");
+            throw new InvalidImageFileException(uploadId,
+                    "Image content type mismatch: declared %s, storage reported %s"
+                            .formatted(upload.getContentType(), metadata.contentType()));
+
         }
 
-        validateImageSignature(metadata.fileHeader(), upload.getContentType());
+
+        validateImageSignature(uploadId,metadata.fileHeader(), upload.getContentType());
 
         int updated = productImageUploadRepository.markUploaded(
                 uploadId, storeId, metadata.contentLength(), OffsetDateTime.now());
         if (updated != 1) {
-            throw new IllegalArgumentException("Image upload is no longer pending");
+            throw new ImageUploadInvalidStateException(uploadId,
+                    "Image upload is no longer pending");
         }
 
     }
 
-    private void validateImageSignature(byte[] header, String contentType) {
+    private void validateImageSignature(Long uploadId,byte[] header, String contentType) {
 
         boolean valid = switch (contentType) {
             case "image/jpeg" -> header.length >= 3
@@ -189,7 +196,8 @@ public class ProductImageUploadService implements ProductImageManagement {
         };
 
         if (!valid) {
-            throw new IllegalArgumentException("Invalid image file signature");
+            throw new InvalidImageFileException(uploadId,
+                    "File content does not match the declared image type: " + contentType);
         }
     }
 }

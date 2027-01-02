@@ -1,7 +1,9 @@
 package com.majid.ecommerce.common.exceptions;
 
-public class TooManyRequestsException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class TooManyRequestsException extends BusinessException {
     public TooManyRequestsException(String message) {
-        super(message);
+        super("TOO_MANY_REQUESTS", HttpStatus.TOO_MANY_REQUESTS, message);
     }
 }

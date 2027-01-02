@@ -1,7 +1,9 @@
 package com.majid.ecommerce.common.exceptions;
 
-public class DuplicateResourceException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class DuplicateResourceException extends BusinessException {
     public DuplicateResourceException(String message) {
-        super(message);
+        super("DUPLICATE_RESOURCE", HttpStatus.CONFLICT, message);
     }
 }

@@ -1,8 +1,6 @@
 package com.majid.ecommerce.store.mapper;
 
 
-import com.majid.ecommerce.catalog.api.PurchasableVariant;
-import com.majid.ecommerce.catalog.entity.ProductVariant;
 import com.majid.ecommerce.store.api.ApplyStoreRequest;
 import com.majid.ecommerce.store.api.StoreSummary;
 import com.majid.ecommerce.store.api.UpdateStoreRequest;
@@ -40,7 +38,7 @@ public interface StoreMapper {
     @Mapping(target = "createdAt",ignore = true)
     void updateStoreFromDto(UpdateStoreRequest request,@MappingTarget Store store );
 
-    StoreSummary toStoreSummayDto(Store store);
+    StoreSummary toStoreSummaryDto(Store store);
 
 
 }

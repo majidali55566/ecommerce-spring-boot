@@ -4,5 +4,5 @@ import java.util.Optional;
 
 public interface StoreQuery {
 
-    Optional<StoreSummary> getActiveStore(Long storeId);
+    StoreSummary getActiveStore(Long storeId);
 }

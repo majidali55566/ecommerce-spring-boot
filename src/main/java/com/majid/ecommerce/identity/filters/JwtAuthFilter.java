@@ -29,24 +29,31 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
         String authHeader = request.getHeader("Authorization");
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            try {
-                Claims claims = jwtService.parseAccessToken(authHeader.substring(7));
-               var principle= CustomUserPrincipal.fromClaims(jwtService.getUserId(claims),jwtService.getUserEmail(claims),true,jwtService.getAuthorities(claims));
-                var authentication = new UsernamePasswordAuthenticationToken(
-                        principle,
-                        null,
-                        jwtService.getAuthorities(claims)
-                );
-
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder
-                        .getContext().setAuthentication(authentication);
-            } catch (JwtException | IllegalArgumentException ex) {
-                log.error("JWT authentication failed: {}", ex.getMessage(), ex);
-                SecurityContextHolder.clearContext();
-            }
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
         }
+        try {
+            Claims claims = jwtService.parseAccessToken(authHeader.substring(7));
+            var principle = CustomUserPrincipal.fromClaims(
+                    jwtService.getUserId(claims),
+                    jwtService.getUserEmail(claims),
+                    true,
+                    jwtService.getAuthorities(claims));
+            var authentication = new UsernamePasswordAuthenticationToken(
+                    principle,
+                    null,
+                    jwtService.getAuthorities(claims)
+            );
+
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder
+                    .getContext().setAuthentication(authentication);
+        } catch (JwtException | IllegalArgumentException ex) {
+            log.debug("JWT authentication failed: {}", ex.getMessage());
+            SecurityContextHolder.clearContext();
+        }
+
         filterChain.doFilter(request, response);
     }
 }

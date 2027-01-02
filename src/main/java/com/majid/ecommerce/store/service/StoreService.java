@@ -1,13 +1,14 @@
 package com.majid.ecommerce.store.service;
 
 import com.majid.ecommerce.common.exceptions.ResourceNotFoundException;
-import com.majid.ecommerce.common.exceptions.StoreApplicationConflictException;
+import com.majid.ecommerce.store.exception.StoreApplicationConflictException;
 import com.majid.ecommerce.identity.api.IdentityUserApi;
 import com.majid.ecommerce.identity.api.RoleType;
 import com.majid.ecommerce.identity.api.UserIdentity;
 import com.majid.ecommerce.store.api.StoreManagement;
 import com.majid.ecommerce.store.api.StoreStatus;
 import com.majid.ecommerce.store.entity.Store;
+import com.majid.ecommerce.store.exception.StoreNotFoundException;
 import com.majid.ecommerce.store.mapper.StoreMapper;
 import com.majid.ecommerce.store.repository.StoreRepository;
 import com.majid.ecommerce.store.api.ApplyStoreRequest;
@@ -80,7 +81,7 @@ public class StoreService implements StoreManagement {
         try {
             Store newStore = storeRepository.saveAndFlush(store);
 
-            return storeMapper.toApplyVendorResponseDto(store);
+            return storeMapper.toApplyVendorResponseDto(newStore);
         } catch (DataIntegrityViolationException ex) {
             throw translateConstraintViolation(ex);
         }
@@ -91,7 +92,7 @@ public class StoreService implements StoreManagement {
     @Transactional
     public VendorResponse updateStore(UpdateStoreRequest request, Long userId) {
         Store store = storeRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
+                .orElseThrow(() -> StoreNotFoundException.byUserId(userId));
 
         if (store.getStoreStatus() != StoreStatus.APPROVED
                 && store.getStoreStatus() != StoreStatus.ACTIVE) {
@@ -129,7 +130,7 @@ public class StoreService implements StoreManagement {
     @Transactional(readOnly = true)
     public VendorResponse me(Long userId) {
         Store store = storeRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Store not found"));
+                .orElseThrow(() -> StoreNotFoundException.byUserId(userId));
         return storeMapper.toApplyVendorResponseDto(store);
     }
 

@@ -29,7 +29,7 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
     @Query("select s.storeId from Store s where s.storeStatus = :status and s.slug = :slug")
     Optional<Long> findActiveStoreId(@Param("status") StoreStatus status, @Param("slug") String slug);
 
-    Store findByStoreIdAndStoreStatus(Long storeId, StoreStatus storeStatus);
+    Optional<Store> findByStoreIdAndStoreStatus(Long storeId, StoreStatus storeStatus);
 
 
 }

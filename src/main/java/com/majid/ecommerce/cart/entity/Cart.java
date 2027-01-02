@@ -49,7 +49,7 @@ public class Cart {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
-    public void addOrIncrementItem(Long variantId, int quantity) {
+    public void addOrIncrementItem(Long variantId,Long storeId, int quantity) {
 
         if (variantId == null) {
             throw new IllegalArgumentException("Variant ID is required");
@@ -66,6 +66,7 @@ public class Cart {
                             CartItem item = new CartItem();
                             item.setVariantId(variantId);
                             item.setQuantity(quantity);
+                            item.setStoreId(storeId);
                             addItem(item);
                         }
                 );
